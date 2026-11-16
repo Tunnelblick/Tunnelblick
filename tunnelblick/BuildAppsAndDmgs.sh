@@ -316,7 +316,9 @@ CreateOpenvpnDirectoryStructure() {
             mkdir -p "${APP_PATH}/Contents/Resources/openvpn/${d}"
             if [ -f "../third_party/products/openvpn/${d}/dns_updown_script.sh" ] ; then
                 cp "../third_party/products/openvpn/${d}/dns_updown_script.sh" "${APP_PATH}/Contents/Resources/openvpn/${d}/dns_updown_script.sh"
-            fi        
+                chmod 0744 "${APP_PATH}/Contents/Resources/openvpn/${d}/dns_updown_script.sh"
+                xattr -c   "${APP_PATH}/Contents/Resources/openvpn/${d}/dns_updown_script.sh"
+            fi
             cp "../third_party/products/openvpn/${d}/openvpn-executable" "${APP_PATH}/Contents/Resources/openvpn/${d}/openvpn"
             cp "../third_party/products/openvpn/${d}/openvpn-down-root.so" "${APP_PATH}/Contents/Resources/openvpn/${d}/openvpn-down-root.so"
             chmod 744 "${APP_PATH}/Contents/Resources/openvpn/${d}/openvpn-down-root.so"
