@@ -310,7 +310,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 
 #define OPENVPN_OPTIONS_THAT_ARE_UNSAFE @[ \
 @"auth-user-pass-verify", @"client-connect", @"client-crresponse", @"client-disconnect", \
-@"config", @"dns-script", @"down", @"ipchange", @"iproute", @"learn-address", \
+@"config", @"down", @"ipchange", @"iproute", @"learn-address", \
 @"plugin", @"route-pre-down", @"route-up", @"tls-verify", @"tls-crypt-v2-verify", @"up" \
 ]
 
@@ -334,7 +334,6 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"crl-verify", @"cryptoapicert", @"daemon", @"data-ciphers", @"data-ciphers-fallback", \
 @"dev-node", @"dev-type", @"dev", @"dh", @"dhcp-internal", @"dhcp-option", @"dhcp-pre-release", \
 @"dhcp-release", @"dhcp-renew", @"disable-occ", @"disable", \
-/* UNSAFE: @"dns-script", */ \
 /* MAY BE UNSAFE: @"dns-updown", */ \
 @"down-pre", \
 /* UNSAFE: @"down", */ \

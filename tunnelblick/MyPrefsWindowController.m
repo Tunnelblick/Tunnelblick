@@ -723,10 +723,9 @@ static BOOL firstTimeShowingWindow = TRUE;
                                     min: 0
                                     max: MAX_SET_DNS_WINS_INDEX];
 
-    // If the OpenVPN configuration includes dns-script or dns-updown force, set Set DNS/WINS to "Set nameserver (OpenVPN)" unless it is set to "Do not set nameserver"
+    // If the OpenVPN configuration includes dns-updown force, set Set DNS/WINS to "Set nameserver (OpenVPN)" unless it is set to "Do not set nameserver"
     ConfigurationParser * parser = [ConfigurationParser parsedConfigurationForConnection: connection];
-    if (   parser.containsDnsUpdownForce
-        || parser.containsDnsScript  ) {
+    if (  parser.containsDnsUpdownForce  ) {
         if (   (ix != USEDNS_DO_NOT_SET_NAMESERVER)
             && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
             ix = USEDNS_SET_NAMESERVER_OPENVPN;
