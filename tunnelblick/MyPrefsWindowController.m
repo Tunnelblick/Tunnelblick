@@ -731,6 +731,7 @@ static BOOL firstTimeShowingWindow = TRUE;
             && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
             ix = USEDNS_SET_NAMESERVER_OPENVPN;
             NSLog(@"Set DNS/WINS to 'Set nameserver (OpenVPN)' because dns-updown force appears in the OpenVPN configuration file");
+            [gTbDefaults setObject: @USEDNS_SET_NAMESERVER_OPENVPN forKey: key];
         }
     }
 
