@@ -3760,7 +3760,7 @@ static int startVPN(NSString * configFile,
                 [arguments addObjectsFromArray: @[@"--dns-updown", [NSString stringWithFormat: @"'%@'", dnsUpDownPath]]];
                 [arguments addObjectsFromArray: @[@"--dns-updown", @"force"]];
             } else {
-                Log(@"Warning: 'Set DNS/WINS' is set to 'Set nameserver (OpenVPN)', but OpenVPN's dns_updown_script.sh is not included in this version of OpenVPN");
+                Log(@"Warning: 'Set DNS/WINS' is set to 'Set nameserver (OpenVPN)', but OpenVPN's dns_updown_script.sh is not included in this version of OpenVPN so Tunnelblick's 'Set nameserver' will be used instead");
             }
         }
 
