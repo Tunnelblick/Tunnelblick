@@ -3758,6 +3758,7 @@ static int startVPN(NSString * configFile,
                                         stringByAppendingPathComponent: @"dns_updown_script.sh"];
             if (  [gFileMgr fileExistsAtPath: dnsUpDownPath]  ) {
                 [arguments addObjectsFromArray: @[@"--dns-updown", [NSString stringWithFormat: @"'%@'", dnsUpDownPath]]];
+                [arguments addObjectsFromArray: @[@"--dns-updown", @"force"]];
             } else {
                 Log(@"Warning: 'Set DNS/WINS' is set to 'Set nameserver (OpenVPN)', but OpenVPN's dns_updown_script.sh is not included in this version of OpenVPN");
             }
