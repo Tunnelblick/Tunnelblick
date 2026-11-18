@@ -267,7 +267,7 @@ static void printUsageMessageAndExitOpenvpnstart(void) {
             "./openvpnstart updateTunnelblick  updateSignature  username  versionAndBuildString  tunnelblickPidString\n\n"
             "               to update Tunnelblick from /Users/username/Library/Application Support/Tunnelblick/tunnelblick-update.zip.\n\n"
 
-            "./openvpnstart start  configName mgtPort [useScripts [skipScrSec [cfgLocCode [noMonitor [bitMask [leasewatchOptions [openvpnVersion [password] ] ] ] ] ] ] ]\n\n"
+            "./openvpnstart start  configName mgtPort useScripts skipScrSec cfgLocCode noMonitor bitMask leasewatchOptions openvpnVersion password\n\n"
             "               to load the net.tunnelblick.tun and/or net.tunnelblick.tap kexts and start OpenVPN with the specified configuration file and options.\n"
             "               foo.tun kext will be unloaded before loading net.tunnelblick.tun, and foo.tap will be unloaded before loading net.tunnelblick.tap.\n"
             "               If the optional password is not present, an existing root-only .mip file is reused.\n\n"
