@@ -635,6 +635,9 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 #define OPENVPNSTART_ARG_OPENVPN_VERSION_IX     9
 #define OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX 10
 
+// MUST match the last argument index
+#define OPENVPNSTART_ARG_MAX_IX                 10
+
 
 //*************************************************************************************************
 // Bit masks for bitMask parameter of installer

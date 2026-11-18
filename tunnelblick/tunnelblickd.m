@@ -742,14 +742,29 @@ static NSString * preprocessStartCommandWithPassword(NSString * rawCommand,
                                                      aslclient  asl,
                                                      aslmsg     log_msg) {
 
+    // Returns rawCommand after removing the password.
+    //
     // Appends to *stdoutStringPtr with error messages, if any
+
+#if OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX != OPENVPNSTART_ARG_MAX_IX
+#error OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX_ != OPENVPNSTART_ARG_MAX_IX_. This routine assumes password is the last argument. (Ignore trailing "_".)
+#endif
 
     //
     // Validate and get arguments
     //
-    if (  arguments.count <= OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX  ) {
+
+    if (  arguments.count != OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX + 1  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Wrong number of arguments");
         *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Wrong number of arguments\n"];
+        return nil;
+    }
+
+    // Make sure the rawCommand contains the correct number of \t characters, so we can remove it from rawCommand easily
+    if (   (rawCommand.length < 1)
+        || ([rawCommand componentsSeparatedByString: @"\t"].count != OPENVPNSTART_ARG_MANAGEMENT_PASSWORD_IX + 1)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Internal error: preprocessStartCommandWithPassword: rawCommand does not match arguments");
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Internal error: preprocessStartCommandWithPassword: rawCommand does not match arguments\n"];
         return nil;
     }
 
