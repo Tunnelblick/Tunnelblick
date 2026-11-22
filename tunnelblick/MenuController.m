@@ -3927,7 +3927,7 @@ static void signal_handler(int signalNumber)
 
     (void) theApplication;
 
-    // If we have'nt finished launching Tunnelblick, the file(s) opening launched us, but we have not completely
+    // If we haven't finished launching Tunnelblick, the file(s) opening launched us, but we have not completely
     // initialized, so we store the paths and open the file(s) later, in applicationDidFinishLaunching.
 
     if (  ! launchFinished  ) {
