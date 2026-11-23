@@ -52,10 +52,10 @@ void appendLog(NSString * errMsg);
 }
 
 -(BOOL) tbCreateDirectoryAtPath: (NSString *)     path
-	withIntermediateDirectories: (BOOL)           withIntermediateDirectories
-					 attributes: (NSDictionary *) attributes {
+    withIntermediateDirectories: (BOOL)           withIntermediateDirectories
+                     attributes: (NSDictionary *) attributes {
 
-	NSError * err = nil;
+    NSError * err = nil;
     if (  ! [self createDirectoryAtPath: path withIntermediateDirectories: withIntermediateDirectories attributes: attributes error: &err]  ) {
         NSString * errMsg = [NSString stringWithFormat:
                              @"Error returned from createDirectoryAtPath: '%@' withIntermediateDirectories: %s attributes: %@; Error was %@; stack trace: %@",
@@ -87,7 +87,7 @@ void appendLog(NSString * errMsg);
     NSError * err = nil;
     NSArray * answer = [self contentsOfDirectoryAtPath:path error: &err];
     if (  ! answer  ) {
-        NSString * errMsg = [NSString stringWithFormat: 
+        NSString * errMsg = [NSString stringWithFormat:
                              @"Error returned from contentsOfDirectoryAtPath: '%@'; Error was %@; stack trace: %@",
                              path, err, NSThread.callStackSymbols];
         appendLog(errMsg);
@@ -149,7 +149,7 @@ void appendLog(NSString * errMsg);
            handler: (id)         handler {
 
     (void) handler;
-    
+
     NSError * err = nil;
     if (  ! [self moveItemAtPath: source toPath: destination error: &err]  ) {
         NSString * errMsg = [NSString stringWithFormat:
@@ -317,7 +317,7 @@ void appendLog(NSString * errMsg);
     int status = close(filedes);
     if (  status != 0  ) {
         Log(@"Error returned from close: '%s'; Error was %d (%s); stack trace: %@",
-        destinationC, errno, strerror(errno), NSThread.callStackSymbols);
+            destinationC, errno, strerror(errno), NSThread.callStackSymbols);
         return NO;
     }
 
@@ -404,10 +404,10 @@ void appendLog(NSString * errMsg);
                    handler: (id) handler {
 
     (void) handler;
-    
+
     NSError * err = nil;
     if (  ! [self removeItemAtPath:path error: &err]  ) {
-        NSString * errMsg = [NSString stringWithFormat: 
+        NSString * errMsg = [NSString stringWithFormat:
                              @"Error returned from removeItemAtPath: '%@'; Error was %@; stack trace: %@",
                              path, err, NSThread.callStackSymbols];
         appendLog(errMsg);
@@ -418,7 +418,7 @@ void appendLog(NSString * errMsg);
 }
 
 -(BOOL) tbRemovePathIfItExists: (NSString *) path {
-    
+
     if (  [self fileExistsAtPath: path]  ) {
         NSError * err = nil;
         if (  ! [self removeItemAtPath: path error: &err]  ) {
@@ -429,7 +429,7 @@ void appendLog(NSString * errMsg);
             return NO;
         }
     }
-    
+
     return YES;
 }
 
@@ -439,7 +439,7 @@ void appendLog(NSString * errMsg);
     if (  ! [self tbRemovePathIfItExists: targetPath]  ) {
         return NO;
     }
-    
+
     int status = rename([sourcePath fileSystemRepresentation], [targetPath fileSystemRepresentation]);
     if (  status != 0  ) {
         NSString * errMsg = [NSString stringWithFormat:
