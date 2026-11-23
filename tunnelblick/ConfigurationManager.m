@@ -2309,7 +2309,7 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
         return FALSE;
     }
 
-    NSString * displayName = [lastPartOfPath(targetPath) stringByDeletingPathExtension];
+    NSString * targetDisplayName = [lastPartOfPath(targetPath) stringByDeletingPathExtension];
 
     if (   noAdmin
         && ( ! moveInstead)
@@ -2368,7 +2368,7 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
 
         NSLog(@"Could not do 'safeUpdate' of configuration file %@ to %@", sourcePath, targetPath);
         if (  warn  ) {
-            NSString * localName = [gMC localizedNameForDisplayName: displayName];
+            NSString * localName = [gMC localizedNameForDisplayName: targetDisplayName];
             NSString * title = NSLocalizedString(@"Installation Failed", @"Window title");
             NSString * msg = [NSString stringWithFormat: NSLocalizedString(@"Unable to install or replace the '%@' configuration\n", @"Window text"), localName];
             TBShowAlertWindow(title, msg);
@@ -2395,13 +2395,17 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
                                      installTblks: nil];
 
     if (  installerResult == 0  ) {
+        NSString * sourceDisplayName = [lastPartOfPath(sourcePath) stringByDeletingPathExtension];
+        [self moveOrCopyPreferencesAndCredentialsFromDisplayName: sourceDisplayName
+                                                   toDisplayName: targetDisplayName
+                                                     moveNotCopy: NO];
         return TRUE;
     }
 
     if (  ! moveInstead  ) {
         NSLog(@"Could not copy configuration file %@ to %@", sourcePath, targetPath);
         if (  warn  ) {
-            NSString * localName = [gMC localizedNameForDisplayName: displayName];
+            NSString * localName = [gMC localizedNameForDisplayName: targetDisplayName];
             NSString * title = NSLocalizedString(@"Could Not Copy Configuration", @"Window title");
             NSString * msg = [NSString stringWithFormat: NSLocalizedString(@"Tunnelblick could not copy the '%@' configuration. See the Console Log for details.", @"Window text"), localName];
             TBShowAlertWindow(title, msg);
@@ -2412,7 +2416,7 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
     } else {
         NSLog(@"Could not move configuration file %@ to %@", sourcePath, targetPath);
         if (  warn  ) {
-            NSString * localName = [gMC localizedNameForDisplayName: displayName];
+            NSString * localName = [gMC localizedNameForDisplayName: targetDisplayName];
             NSString * title = NSLocalizedString(@"Could Not Move Configuration", @"Window title");
             NSString * msg = [NSString stringWithFormat: NSLocalizedString(@"Tunnelblick could not move the '%@' configuration. See the Console Log for details.", @"Window text"), localName];
             TBShowAlertWindow(title, msg);
@@ -3885,6 +3889,27 @@ done:
     }
 }
 
++(void) moveOrCopyPreferencesAndCredentialsFromDisplayName: (NSString *) sourceDisplayName
+                                             toDisplayName: (NSString *) targetDisplayName
+                                               moveNotCopy: (BOOL)       moveNotCopy {
+
+    if (  moveNotCopy  ) {
+        if (  ! [gTbDefaults movePreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
+            TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                              NSLocalizedString(@"Warning: One or more settings could not be moved. See the Console Log for details.", @"Window text"));
+        }
+
+        moveCredentials(sourceDisplayName, targetDisplayName);
+    } else {
+        if (  ! [gTbDefaults copyPreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
+            TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                              NSLocalizedString(@"Warning: One or more settings could not be copied. See the Console Log for details.", @"Window text"));
+        }
+
+        copyCredentials(sourceDisplayName, targetDisplayName);
+    }
+}
+
 +(void) duplicateConfigurationFromPath: (NSString *) sourcePath
                                 toPath: (NSString *) targetPath {
 
@@ -3921,15 +3946,9 @@ done:
         return;
     }
 
-    //
-    // Copy the preferences and credentials to the duplicate
-    //
-    if (  ! [gTbDefaults copyPreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
-        TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
-                          NSLocalizedString(@"Warning: One or more settings could not be duplicated. See the Console Log for details.", @"Window text"));
-    }
-
-    copyCredentials(sourceDisplayName, targetDisplayName);
+    [self moveOrCopyPreferencesAndCredentialsFromDisplayName: sourceDisplayName
+                                               toDisplayName: targetDisplayName
+                                                 moveNotCopy: NO];
 }
 
 +(NSString *) pathToUseIfItemAtPathExists: (NSString *) path stopNotCancel: (BOOL) stopNotCancel {
