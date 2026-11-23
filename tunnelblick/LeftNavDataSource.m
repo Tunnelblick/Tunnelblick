@@ -35,6 +35,7 @@
 extern NSString       * gDeployPath;
 extern MenuController * gMC;
 extern NSString       * gPrivatePath;
+extern NSString       * gShadowPath;
 extern TBUserDefaults * gTbDefaults;
 
 @implementation LeftNavDataSource
@@ -381,7 +382,7 @@ objectValueForTableColumn: (NSTableColumn *) tableColumn
             || (   ( ! isFolder )
                 && haveAFolder )
             ) {
-            TBLog(@"DB-D2", @"Dragging configurations and folders simultanously is not allowed");
+            TBLog(@"DB-D2", @"Dragging configurations and folders simultaneously is not allowed");
             return nil;
         }
 
@@ -444,6 +445,11 @@ objectValueForTableColumn: (NSTableColumn *) tableColumn
                 && ( ! copy  )  ) {
                 NSLog(@"Can't move a Deployed configuration (but can copy it)");
                 return nil;
+            }
+
+            // Deal with the shadow path, not the private path
+            if (  [sourcePath hasPrefix: gPrivatePath]  ) {
+                sourcePath = [[gShadowPath stringByAppendingPathComponent: sourceDisplayName] stringByAppendingPathExtension: @"tblk"];
             }
 
             [sourcePaths addObject: sourcePath];
