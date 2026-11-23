@@ -74,4 +74,8 @@
 
 -(NSString *)     tbPathContentOfSymbolicLinkAtPath:(NSString *)path;
 
+-(BOOL) itemWithExactNameExistsAtPath: (NSString *) path;
+
+-(BOOL) regularFileWithExactNameExistsAtPath: (NSString *) path;
+
 @end

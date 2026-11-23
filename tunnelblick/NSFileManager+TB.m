@@ -28,6 +28,8 @@
 
 #import "NSFileManager+TB.h"
 
+#import <sys/attr.h>
+#import <sys/param.h>
 #import <sys/stat.h>
 
 #import "defines.h"
@@ -560,6 +562,89 @@ void appendLog(NSString * errMsg);
     }
 
     return YES;
+}
+
+-(NSString *) exactNameOfItemAtPath: (NSString *) path {
+
+    // Returns the name of the file as stored on disk, which is decomposed Unicode.
+
+    // Assumes 3 header fields of 4 bytes each followed by the name (from empirical testing on macOS 15.8.3)
+    enum { kUnknonwnOffset =  0 };
+    enum { kOffsetOffset   =  4 };
+    enum { kLengthOffset   =  8 };
+    enum { kNameOffset     = 12 };
+
+    char pathBuf[MAXPATHLEN];
+    if (  ! [path getFileSystemRepresentation: pathBuf
+                                    maxLength: MAXPATHLEN]  ) {
+        return nil;
+    }
+
+    struct attrlist attrs;
+    memset(&attrs, 0, sizeof(attrs));
+    attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
+    attrs.commonattr = ATTR_CMN_NAME;
+
+    char nameBuffer[kNameOffset + (NAME_MAX * 3) + 1 + 12]; // header field length + NAME_MAX * 3 bytes/unicodeChar + 1 zero byte after name
+
+    if (getattrlist(pathBuf, &attrs, nameBuffer, sizeof(nameBuffer), FSOPT_NOFOLLOW)
+        != 0) {
+        return nil; // ENOENT etc. — not found
+    }
+
+    // Read the offset and length fields at nameBuffer + 4 and nameBuffer + 8 (memcpy avoids any alignment concern)
+    int32_t   offset = 0;
+    memcpy(& offset, nameBuffer + kOffsetOffset, sizeof(offset));
+    offset += 4;
+
+    u_int32_t declaredLength = 0;
+    memcpy(& declaredLength, nameBuffer + kLengthOffset, sizeof(declaredLength));
+
+    const char *nameStart = nameBuffer + kNameOffset;
+
+    // Defensive consistency checks
+    if (  offset != kNameOffset  ) {
+        return nil; // layout didn't match expectations.
+    }
+    size_t actualLength = strnlen(nameStart, NAME_MAX + 1);
+    if (   (actualLength == 0)
+        || (actualLength > (NAME_MAX * 3))
+        || (declaredLength != actualLength + 1)  ) {
+        return nil; // layout didn't match expectations
+    }
+
+    return [[[NSString alloc] initWithBytes: nameStart
+                                     length: actualLength
+                                   encoding: NSUTF8StringEncoding]
+            autorelease];
+}
+
+-(BOOL) itemWithExactNameExistsAtPath: (NSString *) path {
+
+    NSString * nameOnVolume = [self exactNameOfItemAtPath: path].precomposedStringWithCanonicalMapping;
+
+    return [nameOnVolume isEqualToString: path.lastPathComponent];
+}
+
+-(BOOL) regularFileWithExactNameExistsAtPath: (NSString *) path {
+
+    if (  [self itemWithExactNameExistsAtPath: path]  ) {
+        NSError * err = nil;
+        NSDictionary * attributes = [self attributesOfItemAtPath: path error: &err];
+        if (  ! attributes  ) {
+            Log(@"Error getting attributes of '%@':\n%@", path, err);
+            return NO;
+        }
+
+        NSString * type = [attributes objectForKey: NSFileType];
+        if (  ! type  ) {
+            Log(@"Error getting NSFileType attribute of '%@'", path);
+            return NO;
+        }
+        return [type isEqualToString: NSFileTypeRegular];
+    }
+
+    return NO;
 }
 
 @end
