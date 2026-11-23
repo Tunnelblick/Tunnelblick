@@ -4207,7 +4207,7 @@ static pthread_mutex_t lastStateMutex = PTHREAD_MUTEX_INITIALIZER;
                                stringByAppendingPathComponent: @"Contents"]
 							  stringByAppendingPathComponent: @"Resources"]
 							 stringByAppendingPathComponent: scriptFilename];
-	if (  [gFileMgr fileExistsAtPath: scriptPath]  ) {
+	if (  [gFileMgr regularFileWithExactNameExistsAtPath: scriptPath]  ) {
         TBLog(@"DB-PM", @"stdoutFromTblkScript: Script exists: %@", scriptPath);
 		NSArray * arguments = [NSArray array];
 		NSString * stdoutString = nil;
@@ -4267,7 +4267,7 @@ static pthread_mutex_t lastStateMutex = PTHREAD_MUTEX_INITIALIZER;
                                    stringByAppendingPathComponent: @"Contents"]
                                   stringByAppendingPathComponent: @"Resources"]
                                  stringByAppendingPathComponent: scriptFilename];
-        if (  [gFileMgr fileExistsAtPath: scriptPath]  ) {
+        if (  [gFileMgr regularFileWithExactNameExistsAtPath: scriptPath]  ) {
 
             NSArray * arguments = [NSArray arrayWithObjects: challenge,
                                    [self displayName],

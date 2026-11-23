@@ -567,21 +567,15 @@ static void stopBeingRootToAccessPath(NSString * path) {
 static BOOL fileExistsForRootAtPath(NSString * path) {
 
     BOOL exists;
-    BOOL isDir;
 
     becomeRootToAccessPath(path, [NSString stringWithFormat: @"check file exists: %@", [path lastPathComponent]]);
     {
 
-        exists = [gFileMgr fileExistsAtPath: path isDirectory: &isDir];
+        exists = [gFileMgr regularFileWithExactNameExistsAtPath: path];
 
     }
     stopBeingRootToAccessPath(path);
 
-    if (   exists
-        && isDir  ) {
-        Log(@"Must not be a directory: %@", path);
-        exitOpenvpnstart(-1);
-    }
     return exists;
 }
 
@@ -3305,7 +3299,7 @@ static int startVPN(NSString * configFile,
     NSString * upscriptPath              = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@up.osx.sh",                     scriptNumString]];
     NSString * downscriptPath            = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@down.osx.sh",                   scriptNumString]];
     NSString * upscriptNoMonitorPath     = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@nomonitor.up.osx.sh",           scriptNumString]];
-    NSString * downscriptNoMonitorPath     = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@nomonitor.down.osx.sh",         scriptNumString]];
+    NSString * downscriptNoMonitorPath   = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@nomonitor.down.osx.sh",         scriptNumString]];
 
     NSString * newUpscriptPath           = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@up.tunnelblick.sh",             scriptNumString]];
     NSString * newDownscriptPath         = [gResourcesPath stringByAppendingPathComponent: [NSString stringWithFormat: @"client.%@down.tunnelblick.sh",           scriptNumString]];
