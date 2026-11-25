@@ -55,9 +55,12 @@ NSString * const TBFMErrorDomain = @"TBFMErrorDomain";
 @interface TBFileManager ()
 {
 @private
+    BOOL                 caseSensitive; // fixed at initialization
     NSMutableDictionary *_root;      // owns the whole tree
     NSRecursiveLock     *_lock;      // recursive: public APIs call helpers freely
 }
+- (BOOL)_name:(NSString *)a matchesName:(NSString *)b;
+- (NSString *)_storedName:(NSString *)name inDirectory:(NSDictionary *)directory;
 - (NSMutableDictionary *)_directoryAtPath:(NSString *)path
                        createIntermediate:(BOOL)create;
 - (BOOL)_parentDirectory:(NSMutableDictionary **)parentOut
@@ -297,9 +300,16 @@ static void TBFMCollectPaths(NSMutableArray *accum,
     return sManager;
 }
 
+@synthesize caseSensitive;
+
 - (id)init {
+    return [self initWithCaseSensitive:NO];
+}
+
+- (id)initWithCaseSensitive:(BOOL)flag {
     self = [super init];
     if (self) {
+        caseSensitive = flag;
         _root = [[NSMutableDictionary alloc] init];
         _lock = [[NSRecursiveLock alloc] init];
     }
@@ -313,6 +323,33 @@ static void TBFMCollectPaths(NSMutableArray *accum,
 }
 
 #pragma mark - Internal helpers (caller must hold _lock)
+
+// Caller must hold _lock. Keep dictionary keys in their original spelling.
+- (BOOL)_name:(NSString *)a matchesName:(NSString *)b {
+    if (caseSensitive) {
+        return [a isEqualToString:b];
+    }
+    // Canonical normalization, not compatibility or accent folding.
+    NSLocale *locale = [[[NSLocale alloc] initWithLocaleIdentifier:@"en_US_POSIX"] autorelease];
+    NSString *left = [[a precomposedStringWithCanonicalMapping]
+                     stringByFoldingWithOptions:NSCaseInsensitiveSearch locale:locale];
+    NSString *right = [[b precomposedStringWithCanonicalMapping]
+                      stringByFoldingWithOptions:NSCaseInsensitiveSearch locale:locale];
+    return [[left precomposedStringWithCanonicalMapping]
+            isEqualToString:[right precomposedStringWithCanonicalMapping]];
+}
+
+- (NSString *)_storedName:(NSString *)name inDirectory:(NSDictionary *)directory {
+    if (!caseSensitive) {
+        for (NSString *key in directory) {
+            if ([self _name:key matchesName:name]) {
+                // Some callers remove this key before using the returned name again.
+                return [[key retain] autorelease];
+            }
+        }
+    }
+    return name;
+}
 
 - (BOOL)_fail:(TBFMErrorCode)code
      outError:(NSError **)outError
@@ -342,7 +379,8 @@ static void TBFMCollectPaths(NSMutableArray *accum,
     NSUInteger count = [components count];
     NSUInteger i;
     for (i = 0; i < count; i++) {
-        NSString *comp = [components objectAtIndex:i];
+        NSString *comp = [self _storedName:[components objectAtIndex:i]
+                              inDirectory:current];
         id child = [current objectForKey:comp];
 
         if (!child) {
@@ -386,11 +424,10 @@ static void TBFMCollectPaths(NSMutableArray *accum,
     }
 
     NSString *name = [components lastObject];
-    if (nameOut) {
-        *nameOut = name;
-    }
-
     if (count == 1) {
+        if (nameOut) {
+            *nameOut = [self _storedName:name inDirectory:_root];
+        }
         if (parentOut) {
             *parentOut = _root;
         }
@@ -409,6 +446,9 @@ static void TBFMCollectPaths(NSMutableArray *accum,
 
     if (parentOut) {
         *parentOut = parent;
+    }
+    if (nameOut) {
+        *nameOut = [self _storedName:name inDirectory:parent];
     }
 
     return YES;
@@ -672,8 +712,13 @@ static void TBFMCollectPaths(NSMutableArray *accum,
                        message:@"destination parent directory does not exist"];
         }
 
-        id dstExisting = [dstParent objectForKey:dstName];
-        if (dstExisting) {
+        // Preserve the requested destination spelling for an explicit rename.
+        NSString *dstStoredName = dstName;
+        dstName = [TBFMPathComponents(newPath) lastObject];
+        BOOL sameEntry = (srcParent == dstParent &&
+                          [srcName isEqualToString:dstStoredName]);
+        id dstExisting = [dstParent objectForKey:dstStoredName];
+        if (dstExisting && !(!caseSensitive && sameEntry)) {
             if (!replace) {
                 return [self _fail:TBFMErrorEntryExistsNoReplace
                           outError:outError
@@ -702,8 +747,8 @@ static void TBFMCollectPaths(NSMutableArray *accum,
             {
                 BOOL isDescendant = YES;
                 for (NSUInteger i = 0; i < [srcComps count]; i++) {
-                    if (![[srcComps objectAtIndex:i]
-                            isEqualToString:[dstComps objectAtIndex:i]]) {
+                    if (![self _name:[srcComps objectAtIndex:i]
+                           matchesName:[dstComps objectAtIndex:i]]) {
                         isDescendant = NO;
                         break;
                     }
@@ -725,6 +770,8 @@ static void TBFMCollectPaths(NSMutableArray *accum,
         // survival across both mutations, including same-parent moves.
         [entry retain];
         [srcParent removeObjectForKey:srcName];
+        // An existing destination may have a different stored spelling.
+        [dstParent removeObjectForKey:dstStoredName];
         [dstParent setObject:entry forKey:dstName];
         [entry release];
 

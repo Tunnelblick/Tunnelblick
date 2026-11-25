@@ -43,6 +43,10 @@ typedef NS_ENUM(NSInteger, TBFMErrorCode) {
 
 + (TBFileManager *)defaultManager;
 
+/// Defaults to NO (case-insensitive). Fixed for the lifetime of the manager.
+@property (nonatomic, readonly) BOOL caseSensitive;
+- (id)initWithCaseSensitive:(BOOL)flag;
+
 /// Creates the directory at `path`, including all missing intermediates.
 /// Returns YES if the directory exists (or already existed) afterwards.
 - (BOOL)createDirectoryAtPath:(NSString *)path
