@@ -456,7 +456,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
                         @[@"2.6", \
                              @"client-crresponse", @"compat-mode", @"connect-freq-initial", @"disable-dco", @"dns", @"key-derivation", \
                              @"max-packet-size", @"peer-fingerprint", @"protocol-flags", @"session-timeout", @"tun-mtu-max"] \
-                        ];
+                        ]
 
 //*************************************************************************************************
 // Tunnelblick and OpenVPN logging levels, stored in the per-configuration "-loggingLevel" preference.
