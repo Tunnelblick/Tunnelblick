@@ -4071,8 +4071,9 @@ static void validateCfgLocCode(unsigned cfgLocCode) {
 }
 
 static void validateBitmask(unsigned bitMask) {
-    if (  (OPENVPNSTART_HIGHEST_BITMASK_BIT << 1) <= bitMask   ) {
-        Log(@"bitMask value of %x is too large; highest bitMask bit is %u", bitMask, OPENVPNSTART_HIGHEST_BITMASK_BIT);
+    if (   ((OPENVPNSTART_HIGHEST_BITMASK_BIT << 1) <= bitMask)
+        || ((bitMask & OPENVPNSTART_UNUSED_1) == OPENVPNSTART_UNUSED_1)  ) {
+        Log(@"bitMask value of %x has one or more bits set that are not used or it is too large; highest bitMask bit is %u", bitMask, OPENVPNSTART_HIGHEST_BITMASK_BIT);
         printUsageMessageAndExitOpenvpnstart();
     }
 }
