@@ -112,7 +112,7 @@ TBSYNTHESIZE_OBJECT_GET(retain, ConfigurationsView *, configurationsPrefsView)
 
 TBSYNTHESIZE_OBJECT_GET(retain, SettingsSheetWindowController *, settingsSheetWindowController)
 
-TBSYNTHESIZE_OBJECT_SET(NSString *, currentViewName, setCurrentViewName)
+TBSYNTHESIZE_OBJECT_SET(retain, NSString *, currentViewName, setCurrentViewName)
 
 // Synthesize getters and direct setters:
 TBSYNTHESIZE_OBJECT(retain, NSDate   *, lockTimeoutDate,                      setLockTimeoutDate)

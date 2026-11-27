@@ -6007,16 +6007,16 @@ error:
     return password;
 }
 
-TBSYNTHESIZE_OBJECT_SET(        NSString *,               managementPassword, setManagementPassword)
+TBSYNTHESIZE_OBJECT_SET(retain, NSString *,               managementPassword, setManagementPassword)
 
 TBSYNTHESIZE_OBJECT_GET(retain, StatusWindowController *, statusScreen)
 
-TBSYNTHESIZE_OBJECT_SET(		NSString *,				  sanitizedConfigurationFileContents, setSanitizedConfigurationFileContents)
-TBSYNTHESIZE_OBJECT_SET(        NSString *,               condensedSanitizedConfigurationFileContents,                         setCondensedSanitizedConfigurationFileContents)
+TBSYNTHESIZE_OBJECT_SET(retain, NSString *,				  sanitizedConfigurationFileContents, setSanitizedConfigurationFileContents)
+TBSYNTHESIZE_OBJECT_SET(retain, NSString *,               condensedSanitizedConfigurationFileContents,                         setCondensedSanitizedConfigurationFileContents)
 
-TBSYNTHESIZE_OBJECT_SET(        NSSound *,                tunnelUpSound,                    setTunnelUpSound)
+TBSYNTHESIZE_OBJECT_SET(retain, NSSound *,                tunnelUpSound,                    setTunnelUpSound)
 
-TBSYNTHESIZE_OBJECT_SET(        NSSound *,                tunnelDownSound,                  setTunnelDownSound)
+TBSYNTHESIZE_OBJECT_SET(retain, NSSound *,                tunnelDownSound,                  setTunnelDownSound)
 
 TBSYNTHESIZE_OBJECT(retain,     NSDate *,                 bytecountsUpdated,                setBytecountsUpdated)
 
@@ -6033,7 +6033,7 @@ TBSYNTHESIZE_OBJECT(retain,     NSString *,               dynamicChallengeUserna
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               dynamicChallengeState,            setDynamicChallengeState)
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               dynamicChallengePrompt,           setDynamicChallengePrompt)
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               dynamicChallengeFlags,            setDynamicChallengeFlags)
-TBSYNTHESIZE_OBJECT_SET(	    NSString *,               authRetryParameter,               setAuthRetryParameter)
+TBSYNTHESIZE_OBJECT_SET(retain, NSString *,               authRetryParameter,               setAuthRetryParameter)
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               serverIPAddress,                  setServerIPAddress)
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               connectedCfgLocCodeString,        setConnectedCfgLocCodeString)
 TBSYNTHESIZE_OBJECT(retain,     NSString *,               localizedName,                    setLocalizedName)

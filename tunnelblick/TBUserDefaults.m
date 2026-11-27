@@ -30,7 +30,7 @@ extern NSArray        * gProgramPreferences;
 
 @implementation TBUserDefaults
 
-TBSYNTHESIZE_OBJECT_SET(NSDictionary *, primaryPreferencesCache, setPrimaryPreferencesCache)
+TBSYNTHESIZE_OBJECT_SET(retain, NSDictionary *, primaryPreferencesCache, setPrimaryPreferencesCache)
 
 -(NSDictionary *) primaryPreferencesCache {
 

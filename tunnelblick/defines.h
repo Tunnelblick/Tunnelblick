@@ -844,13 +844,13 @@ return [[name copyRetain] autorelease];                 \
 }                                                       \
 
 
-#define TBSYNTHESIZE_OBJECT_SET(type, name, setname) \
--(void) setname: (type) newValue                     \
-{                                                    \
-[newValue retain];                               \
-[name release];                                  \
-name = newValue;                                 \
-}                                                    \
+#define TBSYNTHESIZE_OBJECT_SET(copyRetain, type, name, setname) \
+-(void) setname: (type) newValue                                 \
+{                                                                \
+[newValue copyRetain];                                           \
+[name release];                                                  \
+name = newValue;                                                 \
+}                                                                \
 
 
 
