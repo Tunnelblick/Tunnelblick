@@ -677,7 +677,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 // Set to allow root scripts in a configuration being installed from L_AS_T_TEMP
 #define INSTALLER_ALLOW_ROOT_SCRIPTS         0x0040u
 
-// Set to allow root scripts in a configuration being installed from L_AS_T_TEMP
+// Set to allow user scripts in a configuration being installed from L_AS_T_TEMP
 #define INSTALLER_ALLOW_USER_SCRIPTS         0x0080u
 
 // Set to replace tunnelblickd
