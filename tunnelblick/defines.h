@@ -50,13 +50,8 @@
 // Maximum sizes in bytes for an appcast and an update .zip. Only used as sanity check, so very generous:
 // (In early 2024, appcasts were a few KB, update .zips were about 20 MB)
 #define TB_APPCAST_MAX_FILE_SIZE ( (long long)(1024 * 1024) )
+#define TB_UPDATE_MIN_ZIP_FILE_SIZE ( (long long)(10 * 1024 * 1024) )
 #define TB_UPDATE_MAX_ZIP_FILE_SIZE ( (long long)(80 * 1024 * 1024) )
-
-// Minimum and maximum length of an update to Tunnelblick (size of .zip file).
-// Used to make sure we don't try to download too little or too much.
-// Tunnelblick 5.0.1beta02 is about 18 MB.
-#define MINIMUM_APP_UPDATE_LENGTH ( 10*1024*1024)
-#define MAXIMUM_APP_UPDATE_LENGTH ( 50*1024*1024)
 
 #define SECONDS_PER_DAY ( 24 * 60 * 60 )
 

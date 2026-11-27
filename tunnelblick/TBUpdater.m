@@ -783,8 +783,8 @@ doneReturnErr:
             }
 
             long long len = [dict[@"lengthString"] longLongValue];
-            if (   (len < MINIMUM_APP_UPDATE_LENGTH)
-                || (len > MAXIMUM_APP_UPDATE_LENGTH)  ) {
+            if (   (len < TB_UPDATE_MIN_ZIP_FILE_SIZE)
+                || (len > TB_UPDATE_MAX_ZIP_FILE_SIZE)  ) {
                 [self notifyErrorMessage: [NSString stringWithFormat:
                                            @"Length of update .zip file (%lld) specified in appcast is too small or too big",
                                            len]];
