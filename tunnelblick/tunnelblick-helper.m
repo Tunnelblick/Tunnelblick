@@ -4583,7 +4583,7 @@ int main(int argc, char * argv[]) {
 				syntaxError = FALSE;
             } else if (  argc == 3  ) {
                 unsigned int kextMask = tunnelblick_helper_cvt_atou(argv[2], @"kext mask");
-                if (  kextMask < OPENVPNSTART_KEXTS_MASK_UNLOAD_MAX  ) {
+                if (  kextMask <= OPENVPNSTART_KEXTS_MASK_UNLOAD_MAX  ) {
                     if (  kextMask == 0  ) {
                         kextMask = OPENVPNSTART_KEXTS_MASK_UNLOAD_DEFAULT;
                     }
