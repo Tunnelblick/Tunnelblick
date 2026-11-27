@@ -185,7 +185,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 #define L_AS_T_TUNNELBLICKD_HASH_PATH                 @"/Library/Application Support/Tunnelblick/tunnelblickd-hash.txt"
 #define L_AS_T_TUNNELBLICKD_LAUNCHCTL_PLIST_HASH_PATH @"/Library/Application Support/Tunnelblick/tunnelblickd-launchctl-plist-hash.txt"
 
-#define TUNNELBLICK_QUIT_LOG_PATH        [NSHomeDirectory() stringByAppendingPathComponent: @"/Library/Application Support/Tunnelblick/TBLogs/tunnelblick-quit-log.txt"]
+#define TUNNELBLICK_QUIT_LOG_PATH        [NSHomeDirectory() stringByAppendingPathComponent: @"Library/Application Support/Tunnelblick/TBLogs/tunnelblick-quit-log.txt"]
 #define TUNNELBLICK_LOG_PATH             [NSHomeDirectory() stringByAppendingPathComponent: @"Library/Application Support/Tunnelblick/TBLogs/tunnelblick-log.txt"]
 #define TUNNELBLICK_OLD_LOG_PATH         [NSHomeDirectory() stringByAppendingPathComponent: @"Library/Application Support/Tunnelblick/TBLogs/tunnelblick-log-old.txt"]
 #define OPENVPNSTART_LOG_PATH            [NSHomeDirectory() stringByAppendingPathComponent: @"Library/Application Support/Tunnelblick/TBLogs/tunnelblick-openvpnstart-log.txt"]
