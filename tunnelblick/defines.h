@@ -797,8 +797,8 @@ typedef enum
 
 //*************************************************************************************************
 // Macros to make it easy to use nil values in dictionaries or arrays
-#define NSNullIfNil(v) (v                  ? v   : [NSNull null])
-#define nilIfNSNull(v) (v != [NSNull null] ? v   : nil)
+#define NSNullIfNil(v) ((v)                  ? (v)   : [NSNull null])
+#define nilIfNSNull(v) ((v) != [NSNull null] ? (v)   : nil)
 
 //*************************************************************************************************
 // Tiger-compatible macros that implement something like @property and @synthesize
