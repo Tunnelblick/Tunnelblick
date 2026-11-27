@@ -4633,11 +4633,8 @@ int main(int argc, char * argv[]) {
 
                 gStartArgs = [[NSString stringWithFormat: @"%u_%u_%u_%u_%u", useScripts, skipScrSec, cfgLocCode, noMonitor, bitMask]
                               retain];
-                if (  OPENVPNSTART_LOGNAME_ARG_COUNT != 5  ) {
-                    Log(@"openvpnstart internal error: openvpnstart expected OPENVPNSTART_LOGNAME_ARG_COUNT to be 5, but it is %u", OPENVPNSTART_LOGNAME_ARG_COUNT);
-
-                    exitOpenvpnstart(-1);
-                }
+                _Static_assert(OPENVPNSTART_LOGNAME_ARG_COUNT == OPENVPNSTART_LOGNAME_ARG_BITMASK_IX + 1,
+                               "OPENVPNSTART_LOGNAME_ARG_COUNT must be one more than the highest OPENVPNSTART_LOGNAME_ARG_..._IX");
 
                 // Try to start OpenVPN.
                 //
