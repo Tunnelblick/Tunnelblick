@@ -390,7 +390,8 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"syslog", \
 @"tap-sleep", @"tcp-nodelay", @"tcp-queue-limit", @"test-crypto", @"tls-auth", @"tls-cert-profile", \
 @"tls-cipher", @"tls-ciphersuites", @"tls-client", @"tls-crypt", @"tls-crypt-v2", \
-@"tls-crypt-v2-verify", @"tls-exit", @"tls-export-cert", @"tls-groups", @"tls-remote", \
+/* UNSAFE: @"tls-crypt-v2-verify", */ \
+@"tls-exit", @"tls-export-cert", @"tls-groups", @"tls-remote", \
 @"tls-server", @"tls-timeout", \
 /* UNSAFE: @"tls-verify", */ \
 @"tls-version-max", @"tls-version-min", @"tmp-dir", @"topology", @"tran-window", @"tun-ipv6", \
