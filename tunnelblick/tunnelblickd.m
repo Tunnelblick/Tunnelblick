@@ -186,7 +186,7 @@ static BOOL sanityChecks(aslclient  asl,
 
     if (  tunnelblickNotInApplications(asl, log_msg)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Tunnelblick is not in /Applications. Removing tunnelblickd .plist");
-        [NSFileManager.defaultManager removeItemAtPath: @"/Library/LaunchDaemons/net.tunnelblick.tunnelblick.tunnelblickd.plist" error: nil];
+        [NSFileManager.defaultManager removeItemAtPath: TUNNELBLICKD_PLIST_PATH error: nil];
         return FALSE;
     }
 
