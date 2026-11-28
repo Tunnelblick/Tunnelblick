@@ -1412,8 +1412,7 @@ int main(void) {
         timeout.tv_sec = launch_data_get_integer(timeoutValue);
     }
 
-    launch_data_t the_label = launch_data_dict_lookup(checkin_response, LAUNCH_JOBKEY_LABEL);
-    if (  NULL == the_label  ) {
+    if (  NULL == launch_data_dict_lookup(checkin_response, LAUNCH_JOBKEY_LABEL)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "No label found");
         goto done;
     }
