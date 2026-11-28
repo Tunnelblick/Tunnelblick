@@ -1026,7 +1026,7 @@ static void exitIfPathShouldNotBeRunAsRoot(NSString * path) {
         goto okay;
     }
 
-    if (  okToRunAsRootInAppResources(path, @"/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources")  ) {
+    if (  okToRunAsRootInAppResources(path, [L_AS_T_TB_APP stringByAppendingPathComponent: @"Contents/Resources"])  ) {
         goto okay;
     }
 
@@ -1058,7 +1058,7 @@ static void exitIfPathShouldNotBeRunAsRoot(NSString * path) {
                                      stringByAppendingString: @"/"] ])
             || [path hasPrefix: [L_AS_T_SHARED stringByAppendingString: @"/"]]
             || [path hasPrefix: @"/Applications/Tunnelblick.app/Contents/Resources/Deploy/"]
-            || [path hasPrefix: @"/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources/Deploy/"]
+            || [path hasPrefix: [L_AS_T_TB_APP stringByAppendingPathComponent: @"Contents/Resources/Deploy"]]
             )  ) {
         goto okay;
     }
@@ -4278,7 +4278,7 @@ int main(int argc, char * argv[]) {
 	gDeployPath = [[gResourcesPath stringByAppendingPathComponent: @"Deploy"] copy];
 
 #ifndef TBDebug
-    if (  ! [gResourcesPath isEqualToString: @"/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources"]  ) {
+    if (  ! [gResourcesPath isEqualToString: [L_AS_T_TB_APP stringByAppendingPathComponent: @"Contents/Resources"]]  ) {
         Log(@"Tunnelblick must be in /Applications (bundlePath = %@)", gResourcesPath);
         exitOpenvpnstart(-1);
 		return -1; // Make analyzer happy

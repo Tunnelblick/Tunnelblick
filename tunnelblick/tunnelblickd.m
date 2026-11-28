@@ -179,7 +179,7 @@ static BOOL sanityChecks(aslclient  asl,
         return FALSE;
     }
 
-    if (  ! [@"/Library/Application Support/Tunnelblick/Tunnelblick.app/Contents/Resources/tunnelblickd" isEqualToString: ourPath]  ) {
+    if (  ! [[L_AS_T_TB_APP stringByAppendingPathComponent: @"Contents/Resources/tunnelblickd"] isEqualToString: ourPath]  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "tunnelblickd is not located where expected: %s", ourPath.UTF8String);
         return FALSE;
     }
