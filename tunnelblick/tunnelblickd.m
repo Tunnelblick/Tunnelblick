@@ -124,8 +124,7 @@ static BOOL setFdCloexec(int fd, aslclient asl, aslmsg log_msg) {
     return YES;
 }
 
-BOOL tunnelblickNotInApplications(aslclient __unused asl,
-                                  aslmsg    __unused log_msg) {
+static BOOL tunnelblickNotInApplications(void) {
 
     // Returns TRUE if /Applications/Tunnelblick.app does not (or did not) exist for two seconds.
 
@@ -184,7 +183,7 @@ static BOOL sanityChecks(aslclient  asl,
         return FALSE;
     }
 
-    if (  tunnelblickNotInApplications(asl, log_msg)  ) {
+    if (  tunnelblickNotInApplications()  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Tunnelblick is not in /Applications. Removing tunnelblickd .plist");
         [NSFileManager.defaultManager removeItemAtPath: TUNNELBLICKD_PLIST_PATH error: nil];
         return FALSE;
