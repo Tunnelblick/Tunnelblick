@@ -588,28 +588,24 @@ static void restoreSecondary(aslclient  asl,
     }
 
     NSArray * services = [servicesString componentsSeparatedByString: @"\n"];
-    if (  services  ) {
-        NSString * service;
-        NSEnumerator * e = [services objectEnumerator];
-        BOOL processed_a_service = FALSE;
-        while (  (service = [e nextObject])  ) {
-            if (  [service length] != 0  ) {
-                processed_a_service = TRUE;
-                NSArray * arguments = @[@"-setnetworkserviceenabled", service, @"on"];
-                OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
-                if (  status == 0  ) {
-                    asl_log(asl, log_msg, ASL_LEVEL_INFO, "Re-enabled %s", [service UTF8String]);
-                } else {
-                    asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to re-enable %s", status, [service UTF8String]);
-                }
+    NSString * service;
+    NSEnumerator * e = [services objectEnumerator];
+    BOOL processed_a_service = FALSE;
+    while (  (service = [e nextObject])  ) {
+        if (  [service length] != 0  ) {
+            processed_a_service = TRUE;
+            NSArray * arguments = @[@"-setnetworkserviceenabled", service, @"on"];
+            OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
+            if (  status == 0  ) {
+                asl_log(asl, log_msg, ASL_LEVEL_INFO, "Re-enabled %s", [service UTF8String]);
+            } else {
+                asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to re-enable %s", status, [service UTF8String]);
             }
         }
-        if (  ! processed_a_service  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
-                    [path UTF8String], [servicesString UTF8String]);
-        }
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not parse into separate lines: '%s'", [servicesString UTF8String]);
+    }
+    if (  ! processed_a_service  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
+                [path UTF8String], [servicesString UTF8String]);
     }
 }
 
@@ -641,28 +637,24 @@ static void restoreIpv6(aslclient  asl,
     }
 
     NSArray * services = [servicesString componentsSeparatedByString: @"\n"];
-    if (  services  ) {
-        NSString * service;
-        NSEnumerator * e = [services objectEnumerator];
-        BOOL processed_a_service = FALSE;
-        while (  (service = [e nextObject])  ) {
-            if (  [service length] != 0  ) {
-                processed_a_service = TRUE;
-                NSArray * arguments = [NSArray arrayWithObjects: @"-setv6automatic", service, nil];
-                OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
-                if (  status == 0  ) {
-                    asl_log(asl, log_msg, ASL_LEVEL_INFO, "Restored IPv6 to 'Automatic' for %s", [service UTF8String]);
-                } else {
-                    asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to restore IPv6 to 'Automatic' for %s", status, [service UTF8String]);
-                }
+    NSString * service;
+    NSEnumerator * e = [services objectEnumerator];
+    BOOL processed_a_service = FALSE;
+    while (  (service = [e nextObject])  ) {
+        if (  [service length] != 0  ) {
+            processed_a_service = TRUE;
+            NSArray * arguments = [NSArray arrayWithObjects: @"-setv6automatic", service, nil];
+            OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
+            if (  status == 0  ) {
+                asl_log(asl, log_msg, ASL_LEVEL_INFO, "Restored IPv6 to 'Automatic' for %s", [service UTF8String]);
+            } else {
+                asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to restore IPv6 to 'Automatic' for %s", status, [service UTF8String]);
             }
         }
-        if (  ! processed_a_service  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
-                    [path UTF8String], [servicesString UTF8String]);
-        }
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not parse into separate lines: '%s'", [servicesString UTF8String]);
+    }
+    if (  ! processed_a_service  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
+                [path UTF8String], [servicesString UTF8String]);
     }
 }
 
