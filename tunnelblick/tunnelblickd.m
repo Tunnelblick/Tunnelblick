@@ -1175,17 +1175,17 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     if (  pw == NULL  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error = %m",
                 (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        return YES; // this isn't fatal
+        return NO;
     }
     NSString * userName = [NSString stringWithCString: pw->pw_name encoding: NSUTF8StringEncoding];
     if (  userName == nil  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret username as UTF-8");
-        return YES; // this isn't fatal
+        return NO;
     }
     NSString * userHome = [NSString stringWithCString: pw->pw_dir  encoding: NSUTF8StringEncoding];
     if (  userHome == nil  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret userhome as UTF-8");
-        return YES; // this isn't fatal
+        return NO;
     }
 
     // Set up to have tunnelblick-helper to do the work
@@ -1199,7 +1199,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
                                  stringByAppendingPathComponent: @"tunnelblick-helper"];
     } else {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Invalid bundlePath = '%s'", [bundlePath UTF8String]);
-        return NO; // This is fatal
+        return NO;
     }
 
     NSString * stdoutString = @"";
