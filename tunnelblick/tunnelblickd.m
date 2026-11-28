@@ -444,12 +444,13 @@ static NSTimeInterval systemBootSecondsSinceEpoch(NSError ** error) {
 
     if (  sysctlbyname("kern.boottime", &bootTime, &size, NULL, 0) != 0  ) {
         if (  error != NULL  ) {
+            int the_errno = errno;
             *error = [NSError errorWithDomain: NSPOSIXErrorDomain
-                                         code: errno
+                                         code: the_errno
                                      userInfo: @{
                 NSLocalizedDescriptionKey :
                     [NSString stringWithFormat:@"Could not read kern.boottime: %s",
-                     strerror(errno)]
+                     strerror(the_errno)]
             }];
         }
         return 0.0;
