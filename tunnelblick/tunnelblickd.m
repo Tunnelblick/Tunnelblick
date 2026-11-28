@@ -469,6 +469,27 @@ static NSTimeInterval systemBootSecondsSinceEpoch(NSError ** error) {
     return secondsSinceEpoch;
 }
 
+static BOOL createFileAtPath(NSString * path,
+                             NSData   * contents,
+                             aslclient  asl,
+                             aslmsg     log_msg) {
+
+    // Create a file readable only by root with the specified contents. The file's parent folder must exist.
+
+    NSDictionary * attributes = @{NSFileOwnerAccountID      : @0,
+                                  NSFileGroupOwnerAccountID : @0,
+                                  NSFilePosixPermissions    : @0600};
+
+    if (  ! [ NSFileManager.defaultManager createFileAtPath: path
+                                                   contents: contents
+                                                 attributes: attributes]  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error creating file at '%s'", path.UTF8String);
+        return NO;
+    }
+
+    return YES;
+}
+
 static void updateLastBootInfo(NSTimeInterval   mostRecentBoot,
                                aslclient        asl,
                                aslmsg           log_msg) {
@@ -796,27 +817,6 @@ static BOOL storeMip(NSString *  cfgName,
     }
 
     asl_log(asl, log_msg, ASL_LEVEL_INFO, "Wrote %lu bytes to '%s'", wrote, pathC);
-
-    return YES;
-}
-
-static BOOL createFileAtPath(NSString * path,
-                             NSData   * contents,
-                             aslclient  asl,
-                             aslmsg     log_msg) {
-
-    // Create a file readable only by root with the specified contents. The file's parent folder must exist.
-
-    NSDictionary * attributes = @{NSFileOwnerAccountID      : @0,
-                                  NSFileGroupOwnerAccountID : @0,
-                                  NSFilePosixPermissions    : @0600};
-
-    if (  ! [ NSFileManager.defaultManager createFileAtPath: path
-                                                   contents: contents
-                                                 attributes: attributes]  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error creating file at '%s'", path.UTF8String);
-        return NO;
-    }
 
     return YES;
 }
