@@ -701,18 +701,35 @@ static void clearExpectedDisconnectFolder(aslclient  asl,
     }
 }
 
+static BOOL errorIsFileNotFound(NSError * error) {
+
+    if (  error == nil  ) {
+        return NO;
+    }
+
+    if (   [error.domain isEqualToString: NSCocoaErrorDomain]
+        && (   (error.code == NSFileNoSuchFileError)
+            || (error.code == NSFileReadNoSuchFileError)  )  ) {
+        return YES;
+    }
+
+    NSError * underlying = error.userInfo[NSUnderlyingErrorKey];
+    return (   [underlying.domain isEqualToString: NSPOSIXErrorDomain]
+            && (underlying.code == ENOENT)  );
+}
+
 static void removeShutdownFlagFile(aslclient  asl,
                                    aslmsg     log_msg) {
 
-    NSError * error;
     NSString * path = @"/Library/Application Support/Tunnelblick/shutting-down-computer.txt";
 
-    if (  [NSFileManager.defaultManager fileExistsAtPath: path]  ) {
-        if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
-        } else {
-            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error removing %s: %s", [path UTF8String], [[error description] UTF8String]);
-        }
+    NSError * error = nil;
+
+    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", path.UTF8String);
+    } else if (  ! errorIsFileNotFound(error)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error removing %s: %s",
+                path.UTF8String, error.description.UTF8String);
     }
 }
 
