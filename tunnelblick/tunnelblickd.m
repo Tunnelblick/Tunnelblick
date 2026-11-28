@@ -1,5 +1,5 @@
 /*
- * Copyright 2014, 2015, 2016, 2018, 2019 by Jonathan K. Bullard. All rights reserved.
+ * Copyright 2014, 2015, 2016, 2018, 2019, 2026 by Jonathan K. Bullard. All rights reserved.
  *
  *  This file is part of Tunnelblick.
  *
@@ -306,7 +306,7 @@ static NSString * TBMessageForLog(int         status,
                                   NSString ** stdErrStringPtr) {
 
     // Constructs a message for the log with any contents of stdOutStringPtr if status is nonzero,
-    // and any contents of stdOutStringPtr.
+    // and any contents of stdErrStringPtr.
     // Returns nil if the message would be of zero length.
 
     NSString * message = nil;
@@ -1432,7 +1432,7 @@ int main(void) {
         goto done;
     }
 
-    // Get the dictionary value from the key "MyListenerSocket", as defined in the .plist file.
+    // Get the dictionary value from the key "Listener", as defined in the .plist file.
     listening_fd_array = launch_data_dict_lookup(sockets_dict, "Listener");
     if (  NULL == listening_fd_array  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "No socket named 'Listener' found in launchd .plist to answer requests on!");
@@ -1443,7 +1443,7 @@ int main(void) {
     for (  i = 0; i < launch_data_array_get_count(listening_fd_array); i++  ) {
         launch_data_t this_listening_fd = launch_data_array_get_index(listening_fd_array, i);
         int listening_fd = launch_data_get_fd(this_listening_fd);
-        // Don't give descendants access to filedesc
+        // Don't give descendants access to listening_fd
         if ( ! setFdCloexec(listening_fd, asl, log_msg) ) {
             goto done;
         }
