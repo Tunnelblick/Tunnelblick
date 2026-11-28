@@ -1764,9 +1764,9 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
         subcommand = [subcommand substringToIndex: subcommand.length - 1];
     }
     if (  isPSCF  ) {
-        Log(@"Status %d from tunnelblickd %@; stdout has %lu chars;  stderr = '\n%@'", status, subcommand, stdOutContents.length, stdErrContents);
+        Log(@"Status %d from tunnelblickd %@; stdout has %lu chars; stderr = '%@'", status, subcommand, stdOutContents.length, stdErrContents);
     } else {
-        Log(@"Status %d from tunnelblickd %@; stdout = '\n%@'  stderr = '\n%@'", status, subcommand, stdOutContents, stdErrContents);
+        Log(@"Status %d from tunnelblickd %@; stdout = \n'%@'\nstderr = \n'%@'", status, subcommand, stdOutContents, stdErrContents);
     }
 #endif
 
