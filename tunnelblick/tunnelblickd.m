@@ -304,8 +304,10 @@ static OSStatus runTool(uid_t        client_euid,
             becameTheClient = TRUE;
         } else {
             asl_log(asl, log_msg, ASL_LEVEL_WARNING,
-                    "Could not become client %d:%d; getuid():getgid = %d:%d geteuid():getegid() = %d:%d",
-                    client_euid, client_egid, getuid(), getgid(), geteuid(), getegid());
+                    "Could not become client %lu:%lu; getuid():getgid = %lu:%lu geteuid():getegid() = %lu:%lu",
+                    (unsigned long)client_euid, (unsigned long)client_egid,
+                    (unsigned long)getuid(),    (unsigned long)getgid(),
+                    (unsigned long)geteuid(),   (unsigned long)getegid());
             exit(OPENVPNSTART_TUNNELBLICKD_ERROR);
         }
     } else {
