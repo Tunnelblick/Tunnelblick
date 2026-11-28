@@ -1133,13 +1133,34 @@ static BOOL sendResponseToRequest(int        status,
     //
     // The stdout string follows the header, the stderr string follows the stdout string, and a \0 follows that.
 
+    unsigned long outLen = stdoutString.length;
+    const char * stdoutC = stdoutString.UTF8String;
+    if (  stdoutC == NULL ) {
+        stdoutC = (  (outLen == 0)
+                   ? ""
+                   : "(invalid UTF8)");
+        outLen = strlen(stdoutC); // length of NSString == length of C string because it is empty or all ASCII
+    }
+    unsigned long errLen = stderrString.length;
+    const char * stderrC = stderrString.UTF8String;
+    if (  stderrC == NULL ) {
+        stderrC = (  (errLen == 0)
+                   ? ""
+                   : "(invalid UTF8)");
+        errLen = strlen(stderrC); // length of NSString == length of C string because it is empty or all ASCII
+    }
+
     const char * headerC = [[NSString stringWithFormat: @"%ld %lu %lu\n",
-                             (long)status, (unsigned long)[stdoutString length], (unsigned long)[stderrString length]]
+                             (long)status, outLen, errLen]
                             UTF8String];
+    if (  headerC == NULL) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not create header");
+        return NO;
+    }
 
     FILE * the_stream = fdopen(filedesc, "r+");
     if (  the_stream  ) {
-        fprintf(the_stream, "%s%s%s%c", headerC, [stdoutString UTF8String], [stderrString UTF8String], '\0');
+        fprintf(the_stream, "%s%s%s%c", headerC, stdoutC, stderrC, '\0');
         fclose(the_stream);
         return YES;
         //            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Responded to client; header = %s", headerC);
