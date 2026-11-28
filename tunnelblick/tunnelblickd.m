@@ -505,10 +505,11 @@ static void updateLastBootInfo(NSTimeInterval   mostRecentBoot,
 
     const char * mostRecentBootStringC = [[NSString stringWithFormat: @"%f", mostRecentBoot] UTF8String];
 
-    if (  !  [NSFileManager.defaultManager createFileAtPath: BOOT_INFO_FILE_PATH
-                                                   contents: [NSData dataWithBytes: mostRecentBootStringC
-                                                                            length: strlen(mostRecentBootStringC)]
-                                                 attributes: nil]  ) {
+    if (  ! createFileAtPath(BOOT_INFO_FILE_PATH,
+                             [NSData dataWithBytes: mostRecentBootStringC
+                                            length: strlen(mostRecentBootStringC)],
+                             asl,
+                             log_msg)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not create %s", [BOOT_INFO_FILE_PATH UTF8String]);
     } else {
         asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Wrote %s", [BOOT_INFO_FILE_PATH UTF8String]);
