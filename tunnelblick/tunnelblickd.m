@@ -39,6 +39,7 @@
 #import <errno.h>
 #import <time.h>
 #import <fcntl.h>
+#import <grp.h>   // initgroups, setgroups
 #import <launch.h>
 #import <pwd.h>
 #import <stdio.h>
@@ -62,6 +63,47 @@
 #define BOOT_INFO_FILE_PATH   [L_AS_T stringByAppendingPathComponent: @"last-reboot-info.txt"]
 
 static volatile sig_atomic_t sigtermReceived = 0;
+
+static gid_t gRootGroups[NGROUPS_MAX];
+static int   gRootGroupCount = -1;     // -1 = not saved yet
+
+static BOOL saveRootGroups(aslclient asl, aslmsg log_msg) {
+
+    // Must be called once at startup, while we are fully root.
+
+    int n = getgroups(NGROUPS_MAX, gRootGroups);
+    if (  n < 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "getgroups() failed: %m");
+        return NO;
+    }
+    gRootGroupCount = n;
+    return YES;
+}
+
+static BOOL restoreRootIdentity(aslclient asl, aslmsg log_msg) {
+
+    // Order matters: euid must be 0 before egid and groups can be changed.
+    BOOL ok = YES;
+
+    if (  geteuid() != 0  &&  seteuid(0) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "seteuid(0) failed: %m");
+        ok = NO;
+    }
+    if (  ok  &&  getegid() != 0  &&  setegid(0) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "setegid(0) failed: %m");
+        ok = NO;
+    }
+    if (  ok  ) {
+        if (  gRootGroupCount < 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Root's group list was never saved");
+            ok = NO;
+        } else if (  setgroups(gRootGroupCount, gRootGroups) != 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "setgroups() failed restoring root's groups: %m");
+            ok = NO;
+        }
+    }
+    return ok;
+}
 
 static BOOL setFdCloexec(int fd, aslclient asl, aslmsg log_msg) {
 
@@ -187,31 +229,58 @@ static NSDictionary * getSafeEnvironment(NSString * userName,
     return env;
 }
 
-static BOOL becomeTheClient(uid_t      client_euid,
-                            gid_t      client_egid,
-                            aslclient  asl,
-                            aslmsg     log_msg) {
+static BOOL becomeTheClient(uid_t       client_euid,
+                            gid_t       client_egid,
+                            NSString *  userName,
+                            aslclient   asl,
+                            aslmsg      log_msg) {
 
-    // Pretend we are the client while running tunnelblick-helper
-    if (  getegid() == client_egid  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "becomeTheClient: setegid(%lu) unnecessary: uid = %lu; euid = %lu; gid = %lu; egid = %lu",
-                (unsigned long)client_egid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-    } else if (  setegid(client_egid)  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeTheClient: setegid(%lu) failed; uid = %lu; euid = %lu; gid = %lu; egid = %lu; error = %m",
-                (unsigned long)client_egid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
+    // Pretend we are the client while running tunnelblick-helper:
+    // replace supplementary groups, then egid, then euid.
+    // On any failure, restore root's identity and return FALSE.
+
+    if (   (getuid()  != 0)
+        || (geteuid() != 0)
+        || (getegid() != 0)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "becomeTheClient: must start as root; uid = %lu; euid = %lu; egid = %lu",
+                (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getegid());
         return FALSE;
     }
-    if (  geteuid() == client_euid  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "becomeTheClient: seteuid(%lu) unnecessary; uid = %lu; euid = %lu; gid = %lu; egid = %lu",
-                (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        ;
-    } else if (  seteuid(client_euid)  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeTheClient: seteuid(%lu) failed; uid = %lu; euid = %lu; gid = %lu; egid = %lu; error = %m",
-                (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        if (  setegid(0)  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeTheClient: setegid(0) failed to restore egid; uid = %lu; euid = %lu; gid = %lu; egid = %lu; error = %m",
-                    (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        }
+
+    if (  userName.length == 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeTheClient: no username");
+        return FALSE;
+    }
+
+    if (  initgroups(userName.UTF8String, (int)client_egid) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "becomeTheClient: initgroups('%s', %lu) failed: %m",
+                userName.UTF8String, (unsigned long)client_egid);
+        restoreRootIdentity(asl, log_msg);
+        return FALSE;
+    }
+
+    if (  setegid(client_egid) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "becomeTheClient: setegid(%lu) failed: %m", (unsigned long)client_egid);
+        restoreRootIdentity(asl, log_msg);
+        return FALSE;
+    }
+
+    if (  seteuid(client_euid) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "becomeTheClient: seteuid(%lu) failed: %m", (unsigned long)client_euid);
+        restoreRootIdentity(asl, log_msg);
+        return FALSE;
+    }
+
+    if (   (geteuid() != client_euid)
+        || (getegid() != client_egid)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "becomeTheClient: identity check failed; euid = %lu; egid = %lu",
+                (unsigned long)geteuid(), (unsigned long)getegid());
+        restoreRootIdentity(asl, log_msg);
         return FALSE;
     }
 
@@ -221,30 +290,14 @@ static BOOL becomeTheClient(uid_t      client_euid,
 static void becomeRoot(aslclient  asl,
                        aslmsg     log_msg) {
 
-    if (   geteuid() == 0  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "becomeRoot: seteuid(0) unnecessary; uid = %lu; euid = %lu; gid = %lu; egid = %lu",
-                (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-    } else if (  seteuid(0)  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeRoot: seteuid(0) failed; uid = %lu; euid = %lu; gid = %lu; egid = %lu; error = %m",
-                (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        goto exitWithError;
-    }
-    if (   getegid() == 0  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "becomeRoot: setegid(0) unnecessary; uid = %lu; euid = %lu; gid = %lu; egid = %lu",
-                (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-    } else if (  setegid(0)  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeRoot: setegid(0) failed; uid = %lu; euid = %lu; gid = %lu; egid = %lu; error = %m",
-                (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        goto exitWithError;
+    if (  restoreRootIdentity(asl, log_msg)  ) {
+        return;
     }
 
-    return;
-
-exitWithError:
-    if (  asl != NULL ) {
+    // Can't safely continue as a half-privileged process
+    if (  asl != NULL  ) {
         asl_close(asl);
     }
-
     exit(OPENVPNSTART_TUNNELBLICKD_ERROR);
 }
 
@@ -300,7 +353,7 @@ static OSStatus runTool(uid_t        client_euid,
 
     if (   (client_euid != 0)
         || (client_egid != 0)  ) {
-        if (  becomeTheClient(client_euid, client_egid, asl, log_msg)  ) {
+        if (  becomeTheClient(client_euid, client_egid, userName, asl, log_msg)  ) {
             becameTheClient = TRUE;
         } else {
             asl_log(asl, log_msg, ASL_LEVEL_WARNING,
@@ -1257,6 +1310,10 @@ int main(void) {
         goto done;
     }
 
+    if (  ! saveRootGroups(asl, log_msg)  ) {
+        goto done;
+    }
+
     if (  isFirstRunAfterBoot(asl, log_msg)  ) {
 
         // This is the first time tunnelblickd has run since a reboot:
@@ -1558,4 +1615,3 @@ done:
     return retval;
 }
 #pragma clang diagnostic pop
-
