@@ -287,7 +287,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 
 //*************************************************************************************************
 // OpenVPN options that are not allowed because they conflict with the operation of Tunnelblick
-#define OPENVPN_OPTIONS_THAT_CAN_ONLY_BE_USED_BY_TUNNELBLICK @[@"log", @"log-append", @"syslog", @"config"]
+#define OPENVPN_OPTIONS_THAT_CAN_ONLY_BE_USED_BY_TUNNELBLICK @[ @"config", @"log", @"log-append", @"syslog",@"writepid"]
 
 //*************************************************************************************************
 // OpenVPN options that are not allowed on macOS
