@@ -1151,7 +1151,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
 
     NSArray * arguments = [command componentsSeparatedByString: @"\t"];
 
-    NSString * commandToDisplay = [[command copy] autorelease];
+    NSString * commandToDisplay = command;
     NSRange r = [commandToDisplay rangeOfString: @"\t"];
     if (  r.location != NSNotFound  ) {
         commandToDisplay = [NSString stringWithFormat: @"%@ ...",

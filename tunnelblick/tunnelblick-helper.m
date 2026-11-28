@@ -1281,7 +1281,7 @@ static int runScript(NSString * scriptName, NSString * configName, unsigned   cf
             break;
 
         case CFG_LOC_DEPLOY:
-            configPrefix = [[gDeployPath copy] autorelease];
+            configPrefix = gDeployPath;
             break;
 
         case CFG_LOC_SHARED:
@@ -1462,7 +1462,7 @@ static NSString *escaped(NSString *string) {
 	// Returns an escaped version of a string so it can be put after an --up or --down option in the OpenVPN command line
 
     if (  [string rangeOfString: @" "].length == 0  ) {
-        return [[string copy] autorelease];
+        return [NSString stringWithString: string];
     } else {
         return [NSString stringWithFormat:@"\"%@\"", string];
     }
@@ -1660,7 +1660,7 @@ static NSString * constructLogBase(NSString * configurationFile, unsigned cfgLoc
             configPrefix = [NSString stringWithFormat: @"/Users/%@/Library/Application Support/Tunnelblick/Configurations", userName()];
             break;
         case CFG_LOC_DEPLOY:
-            configPrefix = [[gDeployPath copy] autorelease];
+            configPrefix = gDeployPath;
             break;
         case CFG_LOC_SHARED:
             configPrefix = L_AS_T_SHARED;
@@ -1678,7 +1678,7 @@ static NSString * constructLogBase(NSString * configurationFile, unsigned cfgLoc
     [base replaceOccurrencesOfString: @"-" withString: @"--" options: 0 range: NSMakeRange(0, [base length])];
     [base replaceOccurrencesOfString: @"/" withString: @"-S" options: 0 range: NSMakeRange(0, [base length])];
 
-    return [[base copy] autorelease];
+    return [NSString stringWithString: base];
 }
 
 static NSString * constructOpenVPNLogPath(NSString * configurationFile, unsigned cfgLocCode, NSString * openvpnstartArgString, unsigned port) {
@@ -2131,7 +2131,7 @@ static void printSanitizedConfigurationFile(NSString * configFile, unsigned cfgL
                             stringByAppendingPathComponent: @"Configurations"];
             break;
         case CFG_LOC_DEPLOY:
-            configPrefix = [[gDeployPath copy] autorelease];
+            configPrefix = gDeployPath;
             needRoot = TRUE;
             break;
         case CFG_LOC_SHARED:
@@ -3321,7 +3321,7 @@ static int startVPN(NSString * configFile,
             break;
 
         case CFG_LOC_DEPLOY:
-            cdFolderPath = [[gDeployPath copy] autorelease]; // Will be set below IF this is a .tblk.
+            cdFolderPath = gDeployPath; // Will be set below IF this is a .tblk.
             gConfigPath  = [[gDeployPath stringByAppendingPathComponent: configFile] copy];
             break;
 
@@ -3345,7 +3345,7 @@ static int startVPN(NSString * configFile,
         // A .tblk package: check that it is secured, override any code above that sets directoryPath, and set the actual configuration path
         exitIfTblkNeedsRepair();    // No TOCTOU vulnerability because the .tblk cannot be written to by the user.
 
-        tblkPath = [[gConfigPath copy] autorelease];
+        tblkPath = gConfigPath;
         NSString * cfg = configPathFromTblkPath(gConfigPath);
         if (  ! cfg  ) {
             Log(@"Unable to find configuration file in %@", gConfigPath);
