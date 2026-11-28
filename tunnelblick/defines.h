@@ -306,7 +306,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 #define OPENVPN_OPTIONS_THAT_ARE_UNSAFE @[ \
 @"auth-user-pass-verify", @"client-connect", @"client-crresponse", @"client-disconnect", \
 @"config", @"down", @"ipchange", @"iproute", @"learn-address", \
-@"plugin", @"route-pre-down", @"route-up", @"tls-verify", @"tls-crypt-v2-verify", @"up" \
+@"plugin", @"route-pre-down", @"route-up", @"tls-verify", @"tls-crypt-v2-verify", @"tmp-dir", @"up", @"writepid" \
 ]
 
 //*************************************************************************************************
@@ -389,13 +389,16 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"tls-exit", @"tls-export-cert", @"tls-groups", @"tls-remote", \
 @"tls-server", @"tls-timeout", \
 /* UNSAFE: @"tls-verify", */ \
-@"tls-version-max", @"tls-version-min", @"tmp-dir", @"topology", @"tran-window", @"tun-ipv6", \
+@"tls-version-max", @"tls-version-min", \
+/* UNSAFE: @"tmp-dir", */ \
+@"topology", @"tran-window", @"tun-ipv6", \
 @"tun-mtu-extra", @"tun-mtu-max", @"tun-mtu", @"txqueuelen", @"udp-mtu", \
 /* UNSAFE: @"up", */ \
 @"up-delay", @"up-restart", @"use-prediction-resistance", @"user", @"username-as-common-name", \
 @"verb", @"verify-client-cert", @"verify-hash", @"verify-x509-name", @"version", @"vlan-accept", \
 @"vlan-pvid", @"vlan-tagging", \
-@"windows-driver", @"win-sys", @"writepid", \
+@"windows-driver", @"win-sys", \
+/* UNSAFE: @"writepid", */ \
 @"x509-track", @"x509-username-field" \
 ]
 
