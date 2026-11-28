@@ -3530,12 +3530,6 @@ done:
         case OPENVPNSTART_REVERT_CONFIG_OK:
             break;
 
-        case OPENVPNSTART_REVERT_CONFIG_MISSING:
-            TBShowAlertWindow(NSLocalizedString(@"VPN Configuration Installation Error", @"Window title"),
-                              NSLocalizedString(@"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy.", @"Window text"));
-            errorFound = TRUE;
-            break;
-
         case OPENVPNSTART_REVERT_ERROR:
             ; // Fall through to show a general error message
         default:
