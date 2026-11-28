@@ -322,13 +322,13 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 /* UNSAFE: @"client-connect", */ \
 /* UNSAFE: @"client-crresponse", */ \
 /* UNSAFE: @"client-disconnect", */ \
-@"client-nat", @"client-to-client", @"client", @"comp-lzo", @"comp-noadapt", @"compat-names", \
+@"client-nat", @"client-to-client", @"client", @"compat-mode", @"comp-lzo", @"comp-noadapt", @"compat-names", \
 @"compress", \
 /* UNSAFE: @"config",  */ \
-@"connect-freq", @"connect-retry-max", @"connect-retry", @"connect-timeout", @"connection", \
+@"connect-freq", @"connect-freq-initial", @"connect-retry-max", @"connect-retry", @"connect-timeout", @"connection", \
 @"crl-verify", @"cryptoapicert", @"daemon", @"data-ciphers", @"data-ciphers-fallback", \
 @"dev-node", @"dev-type", @"dev", @"dh", @"dhcp-internal", @"dhcp-option", @"dhcp-pre-release", \
-@"dhcp-release", @"dhcp-renew", @"disable-occ", @"disable", \
+@"dhcp-release", @"dhcp-renew", @"disable-dco", @"disable-occ", @"disable", @"dns", \
 /* MAY BE UNSAFE: @"dns-updown", */ \
 @"down-pre", \
 /* UNSAFE: @"down", */ \
@@ -354,7 +354,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"management-external-cert", @"management-external-key", @"management-forget-disconnect", \
 @"management-hold", @"management-log-cache", @"management-query-passwords", @"management-query-proxy", \
 @"management-query-remote", @"management-signal", @"management-up-down", @"management", @"mark", \
-@"max-clients", @"max-routes-per-client", @"max-routes", @"memstats", @"mktun", @"mlock", @"mode", \
+@"max-clients", @"max-packet-size", @"max-routes-per-client", @"max-routes", @"memstats", @"mktun", @"mlock", @"mode", \
 @"msg-channel", @"mssfix", @"mtu-disc", @"mtu-dynamic", @"mtu-test", @"multihome", \
 @"mute-replay-warnings", @"mute", \
 @"ncp-ciphers", @"ncp-disable", @"nice", @"no-iv", @"no-name-remapping", @"no-replay", \
@@ -366,7 +366,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"pkcs11-pin-cache", @"pkcs11-private-mode", @"pkcs11-protected-authentication", \
 @"pkcs11-providers", @"pkcs12", \
 /* UNSAFE: @"plugin", */ \
-@"port-share", @"port", @"preresolve", @"prng", @"proto-force", @"proto", @"pull", \
+@"port-share", @"port", @"preresolve", @"providers", @"prng", @"proto-force", @"proto", @"pull", \
 @"push-continuation", @"pull-filter", @"push-peer-info", @"push-remove", @"push-reset", @"push", \
 @"rcvbuf", @"rdns-internal", @"redirect-gateway", @"redirect-private", @"register-dns", \
 @"remap-usr1", @"remote-cert-eku", @"remote-cert-ku", @"remote-cert-tls", @"remote-random-hostname", \
@@ -377,7 +377,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 /* UNSAFE: @"route-up", */ \
 @"route", @"rport", \
 @"scramble", @"script-security", @"secret", @"server-bridge", @"server-ipv6", @"server-poll-timeout", \
-@"server", @"service", @"setcon", @"setenv-safe", @"setenv", @"shaper", @"show-adapters", \
+@"server", @"service", @"session-timeout", @"setcon", @"setenv-safe", @"setenv", @"shaper", @"show-adapters", \
 @"show-ciphers", @"show-curves", @"show-digests", @"show-engines", @"show-gateway", @"show-groups", \
 @"show-net-up", @"show-net", @"show-pkcs11-ids", @"show-tls", @"show-valid-subnets", \
 @"single-session", @"sndbuf", @"socket-flags", @"socks-proxy-retry", @"socks-proxy", \
@@ -390,7 +390,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"tls-server", @"tls-timeout", \
 /* UNSAFE: @"tls-verify", */ \
 @"tls-version-max", @"tls-version-min", @"tmp-dir", @"topology", @"tran-window", @"tun-ipv6", \
-@"tun-mtu-extra", @"tun-mtu", @"txqueuelen", @"udp-mtu", \
+@"tun-mtu-extra", @"tun-mtu-max", @"tun-mtu", @"txqueuelen", @"udp-mtu", \
 /* UNSAFE: @"up", */ \
 @"up-delay", @"up-restart", @"use-prediction-resistance", @"user", @"username-as-common-name", \
 @"verb", @"verify-client-cert", @"verify-hash", @"verify-x509-name", @"version", @"vlan-accept", \
