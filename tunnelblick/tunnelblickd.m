@@ -603,8 +603,7 @@ static void clearExpectedDisconnectFolder(aslclient  asl,
     NSEnumerator * e = [arr objectEnumerator];
     while (  (fullPath = [e nextObject])  ) {
         NSError * error;
-        if (  [NSFileManager.defaultManager removeItemAtPath: fullPath error: &error]  ) {
-        } else {
+        if (  ! [NSFileManager.defaultManager removeItemAtPath: fullPath error: &error]  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error while trying to delete %s: %s", [fullPath UTF8String], [[error description] UTF8String]);
         }
     }
