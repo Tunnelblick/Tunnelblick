@@ -329,6 +329,13 @@ static NSString * TBMessageForLog(int         status,
     return nil;
 }
 
+static void appendToString(NSString ** ptr, NSString * message) {
+
+    if (  ptr != NULL  ) {
+        *ptr = [(*ptr ? *ptr : @"") stringByAppendingString: message];
+    }
+}
+
 static OSStatus runTool(uid_t        client_euid,
                         gid_t        client_egid,
                         NSString *   userName,
@@ -340,7 +347,17 @@ static OSStatus runTool(uid_t        client_euid,
                         aslclient    asl,
                         aslmsg       log_msg) {
 
-    // Runs a command or script, returning the execution status of the command, stdout, and stderr
+    // Runs a command or script, returning its exit status, stdout, and stderr.
+    // On a failure of tunnelblickd itself (not of the tool), returns
+    // OPENVPNSTART_TUNNELBLICKD_ERROR and appends a message to *stdErrStringPtr.
+
+    if (   (launchPath.length == 0)
+        || (userName == nil)
+        || (userHome == nil)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "runTool: invalid argument(s)");
+        appendToString(stdErrStringPtr, @"tunnelblickd: invalid internal arguments\n");
+        return OPENVPNSTART_TUNNELBLICKD_ERROR;
+    }
 
     NSTask * task = [[[NSTask alloc] init] autorelease];
 
@@ -349,55 +366,72 @@ static OSStatus runTool(uid_t        client_euid,
     [task setCurrentDirectoryPath: @"/private/tmp"];
     [task setEnvironment:          getSafeEnvironment(userName, userHome)];
 
-    BOOL becameTheClient;
+    BOOL becameTheClient = NO;
 
     if (   (client_euid != 0)
         || (client_egid != 0)  ) {
-        if (  becomeTheClient(client_euid, client_egid, userName, asl, log_msg)  ) {
-            becameTheClient = TRUE;
-        } else {
-            asl_log(asl, log_msg, ASL_LEVEL_WARNING,
-                    "Could not become client %lu:%lu; getuid():getgid = %lu:%lu geteuid():getegid() = %lu:%lu",
+        if (  ! becomeTheClient(client_euid, client_egid, userName, asl, log_msg)  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                    "Could not become client %lu:%lu; uid = %lu; euid = %lu; gid = %lu; egid = %lu",
                     (unsigned long)client_euid, (unsigned long)client_egid,
-                    (unsigned long)getuid(),    (unsigned long)getgid(),
-                    (unsigned long)geteuid(),   (unsigned long)getegid());
-            exit(OPENVPNSTART_TUNNELBLICKD_ERROR);
+                    (unsigned long)getuid(), (unsigned long)geteuid(),
+                    (unsigned long)getgid(), (unsigned long)getegid());
+            appendToString(stdErrStringPtr, @"tunnelblickd: could not switch to the requesting user\n");
+            return OPENVPNSTART_TUNNELBLICKD_ERROR;
         }
-    } else {
-        becameTheClient = FALSE;
+        becameTheClient = YES;
     }
-
-    OSStatus status = EXIT_FAILURE;
 
     NSError * error = nil;
+    NSString * exceptionReason = nil;
+    BOOL launched = NO;
 
     // Timeouts are purposefully generous. The termination timeout is less than the
-    // kill timeout to provide the tool time to gracefully exit before being killed.
-    // The polling interval is meant to be reasonably responsive but not overly CPU
-    // intensive.
-
-    if (  ! [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: 25.0
-                                                     killTimeout: 30.0
-                                                 pollingInterval: 0.1
-                                                          stdOut: stdOutStringPtr
-                                                          stdErr: stdErrStringPtr
-                                                           error: &error]  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_NOTICE, "Failed to launch '%s': %s",
-                launchPath.UTF8String, error.description.UTF8String);
-        status = -1;
-    } else {
-        status = [task terminationStatus];
+    // kill timeout to give the tool time to exit gracefully before being killed.
+    @try {
+        launched = [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: 25.0
+                                                            killTimeout: 30.0
+                                                        pollingInterval: 0.1
+                                                                 stdOut: stdOutStringPtr
+                                                                 stdErr: stdErrStringPtr
+                                                                  error: &error];
+    } @catch (NSException * e) {
+        exceptionReason = [[[e reason] copy] autorelease];
     }
 
+    // Always go back to root, whatever happened above
     if (  becameTheClient  ) {
         becomeRoot(asl, log_msg);
+    }
+
+    OSStatus status;
+
+    if (  ! launched  ) {
+        NSString * why = (  exceptionReason
+                          ? exceptionReason
+                          : (  error.localizedDescription
+                             ? error.localizedDescription
+                             : @"unknown error"));
+        asl_log(asl, log_msg, ASL_LEVEL_NOTICE, "Failed to run '%s': %s",
+                launchPath.UTF8String, why.UTF8String);
+        appendToString(stdErrStringPtr,
+                       [NSString stringWithFormat: @"tunnelblickd: could not run '%@': %@\n",
+                        launchPath.lastPathComponent, why]);
+        status = OPENVPNSTART_TUNNELBLICKD_ERROR;
+    } else if (  [task terminationReason] == NSTaskTerminationReasonUncaughtSignal  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "'%s' was killed by signal %d",
+                launchPath.lastPathComponent.UTF8String, [task terminationStatus]);
+        appendToString(stdErrStringPtr, @"tunnelblickd: the command was terminated by a signal\n");
+        status = OPENVPNSTART_TUNNELBLICKD_ERROR;
+    } else {
+        status = [task terminationStatus];
     }
 
     NSString * message = TBMessageForLog(status, stdOutStringPtr, stdErrStringPtr);
 
     if (  message  ) {
         asl_log(asl, log_msg, ASL_LEVEL_WARNING, "'%s' returned status = %ld\n%s",
-                [[launchPath lastPathComponent] UTF8String], (long)status, [message UTF8String]);
+                launchPath.lastPathComponent.UTF8String, (long)status, message.UTF8String);
     }
 
     return status;
@@ -1039,6 +1073,14 @@ static BOOL get_request(char *       buffer,
             return NO;
         }
 
+        asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                "Error from read(): %m");
+        return NO;
+    }
+
+    // Don't allow \0 or \n in a request (except the \n which terminates the request)
+    if (   (memchr(buffer, '\0', totalBytes) != NULL)
+        || (memchr(buffer, '\n', totalBytes - 1) != NULL)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "Error from read(): %m");
         return NO;
