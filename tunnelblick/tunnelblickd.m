@@ -575,13 +575,6 @@ static void restoreSecondary(aslclient  asl,
                                                           encoding: NSUTF8StringEncoding
                                                              error: &error];
 
-    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
-        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        // Fall through to continue even though the error happened to report that file can't be read or to restore the secondary services if it can be read
-    }
-
     if (  ! servicesString  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not read %s; error was %s", [path UTF8String], [[error description] UTF8String]);
         return;
@@ -607,6 +600,13 @@ static void restoreSecondary(aslclient  asl,
         asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
                 [path UTF8String], [servicesString UTF8String]);
     }
+
+    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
+        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
+    } else {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
+        // Fall through to continue even though the error happened to report that file can't be read or to restore the secondary services if it can be read
+    }
 }
 
 static void restoreIpv6(aslclient  asl,
@@ -623,13 +623,6 @@ static void restoreIpv6(aslclient  asl,
     NSString * servicesString = [NSString stringWithContentsOfFile: path
                                                           encoding: NSUTF8StringEncoding
                                                              error: &error];
-
-    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
-        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        // Fall through to continue even though the error happened to report that file can't be read or to restore IPv6 if it can be read
-    }
 
     if (  ! servicesString  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not read %s; error was %s", [path UTF8String], [[error description] UTF8String]);
@@ -655,6 +648,13 @@ static void restoreIpv6(aslclient  asl,
     if (  ! processed_a_service  ) {
         asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
                 [path UTF8String], [servicesString UTF8String]);
+    }
+
+    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
+        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
+    } else {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
+        // Fall through to continue even though the error happened to report that file can't be read or to restore IPv6 if it can be read
     }
 }
 
