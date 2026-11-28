@@ -1484,11 +1484,6 @@ int main(void) {
 
         char buffer[MAX_DAEMON_REQUEST_BUF_SIZE];
 
-        if (  filedesc != -1  ) {
-            close(filedesc);
-            // Don't need to set filedesc to -1 because we set it below
-        };
-
         // From the man page:
         //
         //      int
@@ -1512,7 +1507,8 @@ int main(void) {
         //       If the time limit expires, then kevent(), kevent64() and kevent_qos() return 0.
 
         // Get the next event from the kernel event queue.
-        if (  -1 == (filedesc = kevent(kq, NULL, 0, &kev_listener, 1, &timeout))  ) {
+        int n_events;
+        if (  -1 == (n_events = kevent(kq, NULL, 0, &kev_listener, 1, &timeout))  ) {
 
             if (   (sigtermReceived != 0)
                 && (errno == EINTR)  ) {
@@ -1522,7 +1518,7 @@ int main(void) {
             }
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error from kevent(): %m");
             goto done;
-        } else if (  0 == filedesc  ) {
+        } else if (  0 == n_events  ) {
 
             // If the current log file is too large, start it over
             asl_close(asl);
