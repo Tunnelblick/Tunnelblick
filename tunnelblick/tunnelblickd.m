@@ -1442,7 +1442,7 @@ int main(void) {
         if ( ! setFdCloexec(listening_fd, asl, log_msg) ) {
             goto done;
         }
-        EV_SET(&kev_init, launch_data_get_fd(this_listening_fd), EVFILT_READ, EV_ADD, 0, 0, NULL);
+        EV_SET(&kev_init, listening_fd, EVFILT_READ, EV_ADD, 0, 0, NULL);
         if (  -1 == kevent(kq, &kev_init, 1, NULL, 0, NULL)  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error from kevent(): %m");
             goto done;
