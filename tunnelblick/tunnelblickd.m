@@ -402,7 +402,7 @@ static OSStatus runTool(uid_t        client_euid,
         becomeRoot(asl, log_msg);
     }
 
-    OSStatus status;
+    OSStatus status = OPENVPNSTART_TUNNELBLICKD_ERROR;
 
     if (  ! launched  ) {
         NSString * why = (  exceptionReason
@@ -415,12 +415,10 @@ static OSStatus runTool(uid_t        client_euid,
         appendToString(stdErrStringPtr,
                        [NSString stringWithFormat: @"tunnelblickd: could not run '%@': %@\n",
                         launchPath.lastPathComponent, why]);
-        status = OPENVPNSTART_TUNNELBLICKD_ERROR;
     } else if (  [task terminationReason] == NSTaskTerminationReasonUncaughtSignal  ) {
         asl_log(asl, log_msg, ASL_LEVEL_WARNING, "'%s' was killed by signal %d",
                 launchPath.lastPathComponent.UTF8String, [task terminationStatus]);
         appendToString(stdErrStringPtr, @"tunnelblickd: the command was terminated by a signal\n");
-        status = OPENVPNSTART_TUNNELBLICKD_ERROR;
     } else {
         status = [task terminationStatus];
     }
