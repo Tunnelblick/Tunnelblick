@@ -1530,7 +1530,7 @@ int main(void) {
                 if (  st.st_size > 100000  ) {
                     // Log file is large; replace any existing old log with it and start anew
                     rename(TUNNELBLICKD_LOG_PATH_C, TUNNELBLICKD_PREVIOUS_LOG_PATH_C);
-                    asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Rolled the log");
+                    asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Rolled the log without starting a new one");
                 }
             }
             asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Nothing to do");
