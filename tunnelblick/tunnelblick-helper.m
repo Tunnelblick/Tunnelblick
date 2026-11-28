@@ -1022,7 +1022,7 @@ static void exitIfPathShouldNotBeRunAsRoot(NSString * path) {
         goto notOkay;
     }
 
-    if (  okToRunAsRootInAppResources(path, @"/Applications/Tunnelblick.app/Contents/Resources")  ) {
+    if (  okToRunAsRootInAppResources(path, [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources"])  ) {
         goto okay;
     }
 
@@ -1057,7 +1057,7 @@ static void exitIfPathShouldNotBeRunAsRoot(NSString * path) {
                                       stringByAppendingPathComponent: userName()]
                                      stringByAppendingString: @"/"] ])
             || [path hasPrefix: [L_AS_T_SHARED stringByAppendingString: @"/"]]
-            || [path hasPrefix: @"/Applications/Tunnelblick.app/Contents/Resources/Deploy/"]
+            || [path hasPrefix: [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/Deploy/"]]
             || [path hasPrefix: [L_AS_T_TB_APP stringByAppendingPathComponent: @"Contents/Resources/Deploy"]]
             )  ) {
         goto okay;

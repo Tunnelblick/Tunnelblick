@@ -328,7 +328,7 @@ NSString * GetProcesses(void) {
         goto finished; // Have already logged an error
     }
 
-    BOOL tunnelblick_is_running = [processes containsString: @"/Applications/Tunnelblick.app/Contents/MacOS/Tunnelblick"];
+    BOOL tunnelblick_is_running = [processes containsString: [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/MacOS/Tunnelblick"]];
     if (  tunnelblick_is_running  ) {
         LauncherLog(@"Not launching Tunnelblick because it is already runnning");
         goto finished;

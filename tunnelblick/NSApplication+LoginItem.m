@@ -346,7 +346,7 @@ extern TBUserDefaults * gTbDefaults;
 
     // This is a modified version of a method from http://blog.originate.com/blog/2013/10/07/answers-to-common-questions-in-cocoa-development/
 
-    NSURL * ourURL = [NSURL fileURLWithPath: @"/Applications/Tunnelblick.app/"];
+    NSURL * ourURL = [NSURL fileURLWithPath: [APPLICATIONS_TB_APP stringByAppendingString: @"/"]];
 
     OSStatus status;
     LSSharedFileListItemRef existingItem = NULL;

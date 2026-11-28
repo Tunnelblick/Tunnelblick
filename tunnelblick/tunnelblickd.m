@@ -190,7 +190,7 @@ static BOOL sanityChecks(aslclient  asl,
         return FALSE;
     }
 
-    NSString * tunnelblickdInApplicationsPath = @"/Applications/Tunnelblick.app/Contents/Resources/tunnelblickd";
+    NSString * tunnelblickdInApplicationsPath = [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/tunnelblickd"];
     if (  ! [NSFileManager.defaultManager contentsEqualAtPath: ourPath andPath: tunnelblickdInApplicationsPath]  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "tunnelblickd copies are not identical");
         return FALSE;

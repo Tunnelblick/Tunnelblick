@@ -271,7 +271,7 @@ static void updateTunnelblickdPlist(void) {
 
     NSString * stdoutString = @"";
     NSString * stderrString = @"";
-    OSStatus status = runTool(@"/Applications/Tunnelblick.app/Contents/Resources/installer", arguments, &stdoutString, &stderrString);
+    OSStatus status = runTool([APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/installer"], arguments, &stdoutString, &stderrString);
 
     NSString * message = @"";
     if (  stdoutString.length != 0  ) {

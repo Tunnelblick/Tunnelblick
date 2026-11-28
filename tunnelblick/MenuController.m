@@ -4675,7 +4675,7 @@ static void signal_handler(int signalNumber)
         exit(0);
     }
 
-    NSArray * arguments = @[@"/Applications/Tunnelblick.app/Contents/Resources/tunnelblick-uninstaller.applescript"];
+    NSArray * arguments = @[  [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/tunnelblick-uninstaller.applescript"]  ];
     runTool(TOOL_PATH_FOR_OSASCRIPT, arguments, nil, nil);
 
     if (  ! [gFileMgr fileExistsAtPath: APPLICATIONS_TB_APP]  ) {
@@ -4684,7 +4684,8 @@ static void signal_handler(int signalNumber)
         NSUserDefaults * defaults = [[[NSUserDefaults alloc] init] autorelease];
         NSDictionary * domain = [defaults persistentDomainForName:@"com.apple.dock"];
         NSArray * apps = [domain objectForKey:@"persistent-apps"];
-        NSArray *newApps = [apps filteredArrayUsingPredicate: [NSPredicate predicateWithFormat: @"not %K CONTAINS %@", @"tile-data.file-data._CFURLString", @"/Applications/Tunnelblick.app/"]];
+        NSArray *newApps = [apps filteredArrayUsingPredicate: [NSPredicate predicateWithFormat: @"not %K CONTAINS %@", @"tile-data.file-data._CFURLString",
+                                                               [APPLICATIONS_TB_APP stringByAppendingString: @"/"]]];
         if (  ! [apps isEqualToArray:newApps]  ) {
             NSMutableDictionary * newDomain = [[domain mutableCopy] autorelease];
             [newDomain setObject: newApps forKey: @"persistent-apps"];
@@ -5982,7 +5983,7 @@ static BOOL runningHookupThread = FALSE;
     TBLog(@"DB-SU", @"relaunchIfNecessary: 005")
 
     // Make sure there are no Tunnelblicks or OpenVPNs running
-    BOOL openvpns          = ( [NSApp pidsOfProcessesWithPrefix: @"/Applications/Tunnelblick.app/Contents/Resources/openvpn"] != nil );
+    BOOL openvpns          = ( [NSApp pidsOfProcessesWithPrefix: [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/openvpn"]] != nil );
     BOOL otherTunnelblicks = ( [NSApp countOtherInstances] > 0 );
 
     while (   openvpns
@@ -6018,7 +6019,7 @@ static BOOL runningHookupThread = FALSE;
         }
 
         otherTunnelblicks = ( [NSApp countOtherInstances] > 0 );
-		openvpns          = ( [NSApp pidsOfProcessesWithPrefix: @"/Applications/Tunnelblick.app/Contents/Resources/openvpn"] != nil );
+		openvpns          = ( [NSApp pidsOfProcessesWithPrefix: [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/openvpn"]] != nil );
     }
 
     TBLog(@"DB-SU", @"relaunchIfNecessary: 006")

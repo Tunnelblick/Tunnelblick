@@ -1421,7 +1421,7 @@ static void loadLaunchDaemonAndSaveHashes (NSDictionary * newPlistContents) {
     NSString * resourcesPath = thisAppResourcesPath(); // (installer itself is in Resources, so this works)
     NSString * tunnelblickdPath = [resourcesPath stringByAppendingPathComponent: @"tunnelblickd"];
 #else
-    NSString * tunnelblickdPath = @"/Applications/Tunnelblick.app/Contents/Resources/tunnelblickd";
+    NSString * tunnelblickdPath = [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/tunnelblickd"];
 #endif
     NSData   * daemonData = [gFileMgr contentsAtPath: tunnelblickdPath];
     if (  ! daemonData  ) {
@@ -2378,9 +2378,9 @@ static void copyOrMoveOneFolderOrTblk(NSString * sourcePath, NSString * targetPa
     }
 
     if (  ! sourceIsTblk  ) { // And, by the above, the target is not a .tblk either
-        if (   (   [sourcePath isEqualToString: @"/Applications/Tunnelblick.app"]
+        if (   (   [sourcePath isEqualToString: APPLICATIONS_TB_APP]
                 && [targetPath isEqualToString: @"/Library/Application Support/Tunnelblick/Tunnelblick-old.app"] )
-            || [targetPath isEqualToString: @"/Applications/Tunnelblick.app"]  ) {
+            || [targetPath isEqualToString: APPLICATIONS_TB_APP]  ) {
             if (  ! [gFileMgr tbRemovePathIfItExists: targetPath] ) {
                 Log(@"Error deleting '%@' before copying to it", targetPath);
                 errorExit();
@@ -3388,7 +3388,7 @@ int main(int argc, char *argv[]) {
     
     // We use Deploy located in the Tunnelblick in /Applications, even if we are running from some other location and are copying the application there
 #ifndef TBDebug
-	gDeployPath = @"/Applications/Tunnelblick.app/Contents/Resources/Deploy";
+	gDeployPath = [APPLICATIONS_TB_APP stringByAppendingPathComponent: @"Contents/Resources/Deploy"];
 #else
 	gDeployPath = [[resourcesPath stringByAppendingPathComponent: @"Deploy"] retain];
 #endif
