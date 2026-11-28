@@ -1537,7 +1537,7 @@ int main(void) {
             retval = EXIT_SUCCESS;
             goto done;
         }
-        //        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Received file descriptor %d", filedesc);
+        //        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Received n_events %d", n_events);
 
         // Accept an incoming connection.
         slen = sizeof(ss); // can be modified by accept(), so reset each time it is used
@@ -1653,4 +1653,5 @@ done:
 
     return retval;
 }
+
 #pragma clang diagnostic pop
