@@ -57,7 +57,7 @@
 #import "defines.h"
 #import "NSTask+TB.h"
 
-#pragma clang diagnostic push
+// All the "asl" logging is deprecated; ignore that for now
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 #define BOOT_INFO_FILE_PATH   [L_AS_T stringByAppendingPathComponent: @"last-reboot-info.txt"]
@@ -1680,5 +1680,3 @@ done:
 
     return retval;
 }
-
-#pragma clang diagnostic pop
