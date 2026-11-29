@@ -78,8 +78,19 @@
 // Maximum hotKey index
 #define MAX_HOTKEY_IX 12
 
-// Socket buffer size for tunnelblickd password + prefix + command + \n must fit in this
-#define MAX_DAEMON_REQUEST_BUF_SIZE (1024*128)
+
+// Size of buffer to hold request being received by tunnelblickd.
+// The entire request must be slightly smaller this buffer (see below).
+#define DAEMON_REQUEST_BUFFER_SIZE (128*1024)
+
+// Maximum size in bytes of a tunnelblickd request.
+// The request's prefix + command + \n must fit.
+// To make it easy to detect oversize requests, it is smaller than the buffer that will hold it.
+#define MAX_DAEMON_REQUEST_SIZE (DAEMON_REQUEST_BUFFER_SIZE - 2)
+
+// Size of buffer for a response from tunnelblickd. This buffer is emptied
+// to build the entire response, which can be much larger than this buffer.
+#define DAEMON_RESPONSE_BUFFER_SIZE   (32*1024)
 
 // Limited because we create a popup button which lists all of them
 #define MAX_NUMBER_OF_TARGET_USERNAMES_FOR_IMPORT_WINDOW 64

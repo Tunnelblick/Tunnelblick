@@ -1054,16 +1054,12 @@ static BOOL get_request(char *       buffer,
     //
     // On success, buffer contains a NUL-terminated C string with the
     // trailing LF removed. The caller must provide a buffer of at least
-    // MAX_DAEMON_REQUEST_BUF_SIZE bytes.
+    // DAEMON_REQUEST_BUFFER_SIZE bytes.
     //
-    // The maximum accepted request is MAX_DAEMON_REQUEST_BUF_SIZE bytes:
-    // MAX_DAEMON_REQUEST_BUF_SIZE - 1 bytes of request data, plus the terminating LF.
- 
+    // The maximum accepted request is MAX_DAEMON_REQUEST_SIZE bytes.
+
     const size_t headerLength = strlen(command_header);
     size_t totalBytes = 0;
-
-    // Reserve one byte for '\n' and one for the final '\0'.
-    const size_t maximumRequestBytes = MAX_DAEMON_REQUEST_BUF_SIZE - 2;
 
     // SO_RCVTIMEO is a per-read idle timer. A client that keeps sending
     // bytes that are not a newline restarts it. Cap the whole request.
@@ -1089,24 +1085,24 @@ static BOOL get_request(char *       buffer,
             return NO;
         }
 
-        if ( totalBytes >= maximumRequestBytes ) {
-
-            // Do not log the entire buffer: it may contain a management password.
-            asl_log(asl, log_msg, ASL_LEVEL_ERR,
-                    "Request started with '%s' but exceeded maximum length of %lu bytes.",
-                    escapeNonPrintables(buffer, MAX_REQUEST_BYTES_TO_LOG).UTF8String, (unsigned long)maximumRequestBytes);
-            return NO;
-        }
-
         errno = 0;
 
         ssize_t nbytes = read(filedesc,
                               buffer + totalBytes,
-                              maximumRequestBytes - totalBytes);
+                              DAEMON_REQUEST_BUFFER_SIZE - totalBytes);
 
         if ( nbytes > 0 ) {
 
             totalBytes += (size_t)nbytes;
+
+            if ( totalBytes > MAX_DAEMON_REQUEST_SIZE ) {
+                // Do not log the entire buffer: it may contain a management password.
+                asl_log(asl, log_msg, ASL_LEVEL_ERR,
+                        "Request started with '%s' but exceeded maximum length of %lu bytes.",
+                        escapeNonPrintables(buffer, MAX_REQUEST_BYTES_TO_LOG).UTF8String,
+                        (unsigned long)MAX_DAEMON_REQUEST_SIZE);
+                return NO;
+            }
 
             // A request is complete only when its final byte is LF.
             if ( buffer[totalBytes - 1] == '\n' ) {
@@ -1558,7 +1554,7 @@ int main(void) {
         [pool drain];
         pool = [NSAutoreleasePool new];
 
-        char buffer[MAX_DAEMON_REQUEST_BUF_SIZE];
+        char buffer[DAEMON_REQUEST_BUFFER_SIZE];
 
         // From the man page:
         //

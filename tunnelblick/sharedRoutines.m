@@ -1613,7 +1613,7 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
     const char * requestToServer = [[NSString stringWithFormat: @"%s%@", TUNNELBLICKD_OPENVPNSTART_HEADER_C, command] UTF8String];
     const char * socketPath = [TUNNELBLICKD_SOCKET_PATH UTF8String];
 
-    char buffer[MAX_DAEMON_REQUEST_BUF_SIZE];
+    char buffer[DAEMON_REQUEST_BUFFER_SIZE];
 
     struct sockaddr_un socket_data;
 
@@ -1643,9 +1643,9 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
     // Send our request to the socket
     const char * buf_ptr = requestToServer;
     size_t bytes_to_write = strlen(requestToServer);
-    if (  bytes_to_write > MAX_DAEMON_REQUEST_BUF_SIZE  ) {
+    if (  bytes_to_write > MAX_DAEMON_REQUEST_SIZE  ) {
         Log(@"runTunnelblickd: Request is %lu bytes long but the maximum is %u",
-            bytes_to_write, MAX_DAEMON_REQUEST_BUF_SIZE);
+            bytes_to_write, MAX_DAEMON_REQUEST_SIZE);
         goto error1;
     }
 
@@ -1678,8 +1678,8 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
     useconds_t sleepTimeMicroseconds = 10000;    // First sleep is 0.10 seconds; each sleep thereafter will be doubled, up to 5.0 seconds
 
     while (  [(NSDate *)[NSDate date] compare: timeoutDate] == NSOrderedAscending  ) {
-        bzero((char *)buffer, MAX_DAEMON_REQUEST_BUF_SIZE);
-        n = read(sockfd, (char *)buffer, MAX_DAEMON_REQUEST_BUF_SIZE - 1);
+        bzero((char *)buffer, DAEMON_RESPONSE_BUFFER_SIZE);
+        n = read(sockfd, (char *)buffer, DAEMON_RESPONSE_BUFFER_SIZE - 1); // - 1 so we can zero the byte after what's been received
         if (   (n < 0)
             && (errno == EAGAIN)  ) {
             sleepTimeMicroseconds *= 2;
@@ -1699,13 +1699,15 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
             [data appendData: newData];
             buffer[n] = '\0';
             if (  strchr(buffer, '\0') != (buffer + n)  ) {
+                // 1st \0 is not the one we just stored, so it was the end of the response and we're done
                 if (  strchr(buffer, '\0') != (buffer + n - 1)  ) {
+                    // 1st \0 is not the last byte of the data they sent
                     Log(@"runTunnelblickd: Data from tunnelblickd after the zero byte that should terminate the data");
                     goto error1;
                 }
                 foundZeroByte = TRUE;
                 break;
-            }
+            } // else there was no \0 in what they sent, so continue to accumulate bytes.
         }
     }
 
