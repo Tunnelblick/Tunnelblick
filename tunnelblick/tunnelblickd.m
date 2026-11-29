@@ -62,6 +62,12 @@
 
 #define BOOT_INFO_FILE_PATH   [L_AS_T stringByAppendingPathComponent: @"last-reboot-info.txt"]
 
+// Maximum number of bytes of the command in a request to log
+#define MAX_COMMAND_BYTES_TO_LOG 15
+
+// Maximum number of bytes of a request to log
+#define MAX_REQUEST_BYTES_TO_LOG (  strlen(TUNNELBLICKD_OPENVPNSTART_HEADER_C) + MAX_COMMAND_BYTES_TO_LOG  )
+
 static volatile sig_atomic_t sigtermReceived = 0;
 
 static gid_t gRootGroups[NGROUPS_MAX];
@@ -332,6 +338,49 @@ static void appendToString(NSString ** ptr, NSString * message) {
         *ptr = [(*ptr ? *ptr : @"") stringByAppendingString: message];
     }
 }
+
+static NSString * escapeNonPrintables(const char * input, size_t max_length) {
+
+    // Returns an autoreleased NSString containing an escaped representation
+    // of the first max_length bytes of the input string, or @"(NULL)" if input is NULL.
+    //
+    // Uses C-style escapes (\a \b \t \n \v \f \r \\) where they exist.
+    // Other bytes outside 0x20-0x7E become \ooo (three octal digits).
+
+    if (  input == NULL  ) {
+        return @"(NULL)";
+    }
+
+    size_t len = strlen(input);
+    if (  len > max_length  ) {
+        len = max_length;
+    }
+
+    NSMutableString * out = [NSMutableString stringWithCapacity:len];
+
+    for (  size_t i = 0; i < len; i++  ) {
+        unsigned char c = (unsigned char)input[i];
+        switch (c) {
+            case '\a': [out appendString: @"\\a"];  break;
+            case '\b': [out appendString: @"\\b"];  break;
+            case '\t': [out appendString: @"\\t"];  break;
+            case '\n': [out appendString: @"\\n"];  break;
+            case '\v': [out appendString: @"\\v"];  break;
+            case '\f': [out appendString: @"\\f"];  break;
+            case '\r': [out appendString: @"\\r"];  break;
+            case '\\': [out appendString: @"\\\\"]; break;
+            default:
+                if (c >= 0x20 && c <= 0x7E) {
+                    [out appendFormat: @"%c", c];
+                } else {
+                    [out appendFormat: @"\\%03o", c];
+                }
+                break;
+        }
+    }
+    return out;
+}
+
 
 static OSStatus runTool(uid_t        client_euid,
                         gid_t        client_egid,
@@ -1044,8 +1093,8 @@ static BOOL get_request(char *       buffer,
 
             // Do not log the entire buffer: it may contain a management password.
             asl_log(asl, log_msg, ASL_LEVEL_ERR,
-                    "Request started with '%.15s' but exceeded maximum length of %lu bytes.",
-                    buffer, (unsigned long)maximumRequestBytes);
+                    "Request started with '%s' but exceeded maximum length of %lu bytes.",
+                    escapeNonPrintables(buffer, MAX_REQUEST_BYTES_TO_LOG).UTF8String, (unsigned long)maximumRequestBytes);
             return NO;
         }
 
@@ -1278,7 +1327,9 @@ static BOOL process_request(char *       buffer,
     NSString * stderrString = @"";
     OSStatus status = 0;
 
-    NSString * rawCommand = [NSString stringWithUTF8String: buffer + strlen(command_header)];        // Skip over the header
+    const char * rawCommandC = buffer + strlen(command_header); // Skip over the header
+
+    NSString * rawCommand = [NSString stringWithUTF8String: rawCommandC];
     if (  rawCommand.length == 0) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Nothing to do!");
         return YES;
@@ -1295,11 +1346,7 @@ static BOOL process_request(char *       buffer,
         // If stdoutString isn't empty and doesn't start with a "/", it is an error message; output it, set status of -1, and finish
         if (   (stdoutString.length != 0)
             && ( ! [stdoutString hasPrefix: @"/"] )  ) {
-            NSUInteger len = 15;
-            if (  len > rawCommand.length  ) {
-                len = rawCommand.length;
-            }
-            NSString * beginningOfRawCommand = [rawCommand substringToIndex: len];
+            NSString * beginningOfRawCommand = escapeNonPrintables(rawCommandC, MAX_COMMAND_BYTES_TO_LOG);
             stdoutString = [stdoutString
                             stringByAppendingFormat: @"Error in command beginning with '%@'\n",
                             beginningOfRawCommand];
