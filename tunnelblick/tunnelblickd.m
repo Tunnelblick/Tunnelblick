@@ -779,6 +779,12 @@ static BOOL storeMip(NSString *  cfgName,
         return NO;
     }
 
+    if (  strlen(passwordC) != LENGTH_OF_MANAGEMENT_PASSWORD  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Management password must be %d bytes long", LENGTH_OF_MANAGEMENT_PASSWORD);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Management password must be %d bytes long", LENGTH_OF_MANAGEMENT_PASSWORD];
+        return NO;
+    }
+
     //
     // Open the .mip file, write out the password, set its final permissions, close the file, and log the results
     //
