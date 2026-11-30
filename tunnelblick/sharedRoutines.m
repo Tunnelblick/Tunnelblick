@@ -1346,7 +1346,7 @@ OSStatus runToolExtended(NSString     * launchPath,
 
     if (  ! [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: 50.0
                                                      killTimeout: 60.0
-                                                    drainTimeout: 2.0
+                                                    drainTimeout: TBD_TASK_PIPE_DRAIN_SECONDS
                                                  pollingInterval: 0.1
                                                           stdOut: stdOutStringPtr
                                                           stdErr: stdErrStringPtr

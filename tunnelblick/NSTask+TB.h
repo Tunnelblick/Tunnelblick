@@ -27,6 +27,7 @@ NS_ASSUME_NONNULL_BEGIN
 // The following two timeouts should not be very large to avoid overflows
 #define TB_TASK_LAUNCH_AND_WAIT_MAX_TERMINATION_TIMEOUT 600.0
 #define TB_TASK_LAUNCH_AND_WAIT_MAX_SIGKILL_TIMEOUT     600.0
+#define TB_TASK_LAUNCH_AND_WAIT_MAX_DRAIN_TIMEOUT        60.0
 
 #define TB_TASK_LAUNCH_AND_WAIT_MAX_POLLING_INTERVAL     10.0
 #define TB_TASK_LAUNCH_AND_WAIT_DEFAULT_POLLING_INTERVAL  1.0
@@ -94,6 +95,8 @@ typedef NS_ENUM(NSInteger, TBTaskLaunchAndWaitErrorCode) {
 //         configured deadlines by approximately the polling interval plus scheduler latency.
 //     17. Errors from converting stdout and stderr to strings are not considered as errors but will cause *stdOut and/or *stdErr to be set
 //         to nil if stdOut and/or stdErr are not NULL.
+//     18. drainTimeout is the time, after the task exits, to keep reading its pipes (a descendant may still hold them open).
+//         It must be finite; values below 0.0 become 0.0 (no draining), and values above TB_TASK_LAUNCH_AND_WAIT_MAX_DRAIN_TIMEOUT are limited to it.
 
 -(BOOL) tbLaunchAndWaitUntilDoneWithTerminationTimeout: (NSTimeInterval)                   terminationTimeout
                                            killTimeout: (NSTimeInterval)                   killTimeout

@@ -326,6 +326,7 @@ return NO;                                                          \
 
     if (   ( ! isfinite(killTimeout))
         || ( ! isfinite(terminationTimeout))
+        || ( ! isfinite(drainTimeout))
         || ( ! isfinite(pollingInterval))  ) {
         if (  error != NULL  ) {
             *error = [NSError errorWithDomain: TBTaskLaunchAndWaitErrorDomain
@@ -348,6 +349,12 @@ return NO;                                                          \
         terminationTimeout = 0.0;
     } else if (  terminationTimeout > TB_TASK_LAUNCH_AND_WAIT_MAX_TERMINATION_TIMEOUT  ) {
         terminationTimeout = TB_TASK_LAUNCH_AND_WAIT_MAX_TERMINATION_TIMEOUT;
+    }
+
+    if (  drainTimeout < 0.0  ) {
+        drainTimeout = 0.0;
+    } else if (  drainTimeout > TB_TASK_LAUNCH_AND_WAIT_MAX_DRAIN_TIMEOUT  ) {
+        drainTimeout = TB_TASK_LAUNCH_AND_WAIT_MAX_DRAIN_TIMEOUT;
     }
 
     if (  pollingInterval <= 0.0  ) {

@@ -1202,7 +1202,7 @@ static int runAsRootWithConfigNameAndLocCodeAndManagementPasswordReturnOutput(NS
         NSError * error = nil;
         if (  ! [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: terminationTimeout
                                                          killTimeout: killTimeout
-                                                        drainTimeout: 2.0
+                                                        drainTimeout: TBD_TASK_PIPE_DRAIN_SECONDS
                                                      pollingInterval: 0.1
                                                               stdOut: stdOutPtr
                                                               stdErr: stdErrPtr
