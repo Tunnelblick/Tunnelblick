@@ -657,6 +657,9 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 
 #define OPENVPNSTART_LOGNAME_ARG_COUNT 5
 
+_Static_assert(OPENVPNSTART_LOGNAME_ARG_COUNT == OPENVPNSTART_LOGNAME_ARG_BITMASK_IX + 1,
+               "OPENVPNSTART_LOGNAME_ARG_COUNT must be one more than the highest OPENVPNSTART_LOGNAME_ARG_..._IX");
+
 // Indices of the  arguments to openvpnstart's "start" command, NOT including the initial path to openvpnstart, which is in argv
 #define OPENVPNSTART_ARG_START_KEYWORD_IX       0
 #define OPENVPNSTART_ARG_CONFIG_FILE_IX         1

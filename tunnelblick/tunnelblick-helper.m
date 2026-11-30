@@ -4622,8 +4622,6 @@ int main(int argc, char * argv[]) {
 
                 gStartArgs = [[NSString stringWithFormat: @"%u_%u_%u_%u_%u", useScripts, skipScrSec, cfgLocCode, noMonitor, bitMask]
                               retain];
-                _Static_assert(OPENVPNSTART_LOGNAME_ARG_COUNT == OPENVPNSTART_LOGNAME_ARG_BITMASK_IX + 1,
-                               "OPENVPNSTART_LOGNAME_ARG_COUNT must be one more than the highest OPENVPNSTART_LOGNAME_ARG_..._IX");
 
                 // Try to start OpenVPN.
                 //
