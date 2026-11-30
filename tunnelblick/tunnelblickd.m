@@ -1482,8 +1482,21 @@ int main(void) {
 
     // If the .plist and macOS did not specify a TimeOut, default to 30 seconds
     launch_data_t timeoutValue = launch_data_dict_lookup(checkin_response, LAUNCH_JOBKEY_TIMEOUT);
-    if (  timeoutValue != NULL) {
-        timeout.tv_sec = launch_data_get_integer(timeoutValue);
+    if (  timeoutValue != NULL  ) {
+        if (  launch_data_get_type(timeoutValue) == LAUNCH_DATA_INTEGER  ) {
+            long long seconds = launch_data_get_integer(timeoutValue);
+            if (   (seconds >= DAEMON_MIN_TIMEOUT_SECONDS)
+                && (seconds <= DAEMON_MAX_TIMEOUT_SECONDS)  ) {
+                timeout.tv_sec = (time_t)seconds;
+            } else {
+                asl_log(asl, log_msg, ASL_LEVEL_WARNING,
+                        "Ignoring TimeOut of %lld (must be %d to %d); using %ld seconds",
+                        seconds, DAEMON_MIN_TIMEOUT_SECONDS, DAEMON_MAX_TIMEOUT_SECONDS, (long)timeout.tv_sec);
+            }
+        } else {
+            asl_log(asl, log_msg, ASL_LEVEL_WARNING,
+                    "Ignoring TimeOut because it is not an integer; using %ld seconds", (long)timeout.tv_sec);
+        }
     }
 
     if (  NULL == launch_data_dict_lookup(checkin_response, LAUNCH_JOBKEY_LABEL)  ) {

@@ -92,6 +92,10 @@
 // to build the entire response, which can be much larger than this buffer.
 #define DAEMON_RESPONSE_BUFFER_SIZE   (32*1024)
 
+// Minimum and maximum timeout values for tunnelblickd requests
+#define DAEMON_MIN_TIMEOUT_SECONDS   5
+#define DAEMON_MAX_TIMEOUT_SECONDS 300
+
 // Limited because we create a popup button which lists all of them
 #define MAX_NUMBER_OF_TARGET_USERNAMES_FOR_IMPORT_WINDOW 64
 
