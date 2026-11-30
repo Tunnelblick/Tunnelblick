@@ -1418,6 +1418,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     //
 
     // Get the client's username from the client's euid
+    errno = 0;
     struct passwd *pw = getpwuid(client_euid);
     if (  pw == NULL  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error = %m",
