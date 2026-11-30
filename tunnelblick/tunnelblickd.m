@@ -1199,12 +1199,11 @@ static BOOL get_request(char *       buffer,
     // SO_RCVTIMEO is a per-read idle timer. A client that keeps sending
     // bytes that are not a newline restarts it. Cap the whole request.
     if (  requestSeconds < 1  ) {
-        requestSeconds = 30;
+        requestSeconds = TBD_CLIENT_REQUEST_SECONDS;
     }
-    time_t deadline = time(NULL) + requestSeconds;
-    uint64_t deadlineNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + (uint64_t)requestSeconds * NSEC_PER_SEC;
 
-    for (;;) {
+    uint64_t deadlineNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+    + (uint64_t)requestSeconds * NSEC_PER_SEC;
 
         if (   (sigtermReceived != 0)
             && (errno == EINTR)  ) {
@@ -1213,16 +1212,20 @@ static BOOL get_request(char *       buffer,
             return NO;
         }
 
-        time_t now = time(NULL);
-        if (  now >= deadline  ) {
+        uint64_t nowNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+        if (  nowNS >= deadlineNS  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR,
                     "Timed out waiting for a complete request");
             return NO;
         }
 
+        uint64_t remainingNS = deadlineNS - nowNS;
         struct timeval remaining;
-        remaining.tv_sec = deadline - now;
-        remaining.tv_usec = 0;
+        remaining.tv_sec  = (time_t)(remainingNS / NSEC_PER_SEC);
+        remaining.tv_usec = (suseconds_t)((remainingNS % NSEC_PER_SEC) / 1000);
+        if (  remaining.tv_sec == 0  &&  remaining.tv_usec == 0  ) {
+            remaining.tv_usec = 1;      // an all-zero timeval means "no timeout"
+        }
         if (  0 != setsockopt(filedesc, SOL_SOCKET, SO_RCVTIMEO, &remaining, sizeof(remaining))  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "setsockopt(SO_RCVTIMEO) failed; error = %m");
             return NO;
