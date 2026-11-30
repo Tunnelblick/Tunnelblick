@@ -1399,8 +1399,8 @@ int main(void) {
     struct kevent   kev_init;
     struct kevent   kev_listener;
     launch_data_t   sockets_dict,
-    checkin_response,
-    checkin_request,
+    checkin_response = NULL,
+    checkin_request = NULL,
     listening_fd_array;
     size_t          i;
     int             kq;
@@ -1479,7 +1479,14 @@ int main(void) {
         goto done;
     }
 
-    if (  (checkin_response = launch_msg(checkin_request)) == NULL  ) {
+    checkin_response = launch_msg(checkin_request);
+    int launch_errno = errno;
+
+    launch_data_free(checkin_request);   // always, whether or not launch_msg() succeeded
+    checkin_request = NULL;
+
+    if (  checkin_response == NULL  ) {
+        errno = launch_errno;
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "launch_msg(\"" LAUNCH_KEY_CHECKIN "\") IPC failure: %m");
         goto done;
     }
@@ -1549,6 +1556,7 @@ int main(void) {
     }
 
     launch_data_free(checkin_response);
+    checkin_response = NULL;
 
     //    asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Initialization complete");
 
@@ -1576,7 +1584,7 @@ int main(void) {
             retval = EXIT_SUCCESS;
             goto done;
         }
-        
+
         //
         // Per-loop initialization
         //
@@ -1734,9 +1742,18 @@ int main(void) {
     }
 
 done:
+
+    if (  checkin_response != NULL  ) {
+        launch_data_free(checkin_response);
+    }
+
     if (  filedesc != -1  ) {
         close(filedesc);
-    };
+    }
+
+    if (  log_msg != NULL ) {
+        asl_free(log_msg);
+    }
 
     if (  asl != NULL ) {
         asl_close(asl);
