@@ -1705,18 +1705,18 @@ int main(void) {
         goto done;
     }
 
+    // Have kqueue report SIGTERM so it cannot be missed between loop iterations
+    EV_SET(&kev_init, SIGTERM, EVFILT_SIGNAL, EV_ADD, 0, 0, NULL);
+    if (  -1 == kevent(kq, &kev_init, 1, NULL, 0, NULL)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not register SIGTERM with kqueue: %m");
+        goto done;
+    }
+
     // Loop processing kernel events.
     for (;;) {
 
         if (  event_count++ > 100  ) {
             // After processing 100 events, force a new tunnelblickd process to avoid problems caused by memory leaks
-            retval = EXIT_SUCCESS;
-            goto done;
-        }
-
-        if (   (sigtermReceived != 0)
-            && (errno == EINTR)  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "SIGTERM received; exiting");
             retval = EXIT_SUCCESS;
             goto done;
         }
@@ -1761,6 +1761,9 @@ int main(void) {
         // Get the next event from the kernel event queue.
         int n_events;
         if (  -1 == (n_events = kevent(kq, NULL, 0, &kev_listener, 1, &idleTimeout))  ) {
+            if (  errno == EINTR  ) {
+                continue;     // a signal interrupted the wait; SIGTERM arrives as an event
+            }
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error from kevent(): %m");
             goto done;
         } else if (  0 == n_events  ) {
@@ -1782,6 +1785,13 @@ int main(void) {
             goto done;
         }
         //        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Received n_events %d", n_events);
+
+        // Act on the SIGTERM event
+        if (  kev_listener.filter == EVFILT_SIGNAL  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "SIGTERM received; exiting");
+            retval = EXIT_SUCCESS;
+            goto done;
+        }
 
         // Accept an incoming connection.
         if (  -1 == (filedesc = accept(kev_listener.ident, NULL, NULL))  ) {
