@@ -1450,6 +1450,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
                                  stringByAppendingPathComponent: @"tunnelblick-helper"];
     } else {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Invalid bundlePath = '%s'", [bundlePath UTF8String]);
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: invalid installation path\n", filedesc, asl, log_msg);
         return NO;
     }
 
