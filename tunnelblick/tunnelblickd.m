@@ -455,15 +455,46 @@ static OSStatus runTool(uid_t        client_euid,
                           : (  error.localizedDescription
                              ? error.localizedDescription
                              : @"unknown error"));
-        asl_log(asl, log_msg, ASL_LEVEL_NOTICE, "Failed to run '%s': %s",
-                launchPath.UTF8String, why.UTF8String);
-        appendToString(stdErrStringPtr,
-                       [NSString stringWithFormat: @"tunnelblickd: could not run '%@': %@\n",
-                        launchPath.lastPathComponent, why]);
-    } else if (  [task terminationReason] == NSTaskTerminationReasonUncaughtSignal  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "'%s' was killed by signal %d",
-                launchPath.lastPathComponent.UTF8String, [task terminationStatus]);
-        appendToString(stdErrStringPtr, @"tunnelblickd: the command was terminated by a signal\n");
+
+        NSString * outcome = nil;
+        if (   (exceptionReason == nil)
+            && [error.domain isEqualToString: TBTaskLaunchAndWaitErrorDomain]  ) {
+            switch (  error.code  ) {
+                case TBTaskLaunchAndWaitErrorSentSIGKILL:
+                    outcome = [NSString stringWithFormat:
+                               @"did not exit within %d seconds and was killed",
+                               TBD_HELPER_KILL_SECONDS];
+                    break;
+                case TBTaskLaunchAndWaitErrorExitedAfterTerminationRequest:
+                    outcome = [NSString stringWithFormat:
+                               @"did not exit within %d seconds and was terminated",
+                               TBD_HELPER_TERMINATE_SECONDS];
+                    break;
+                case TBTaskLaunchAndWaitErrorKillFailedButTaskIsRunning:
+                case TBTaskLaunchAndWaitErrorInvalidProcessIdentifierCannotBeKilled:
+                    outcome = @"did not exit in time and could not be killed; it may still be running";
+                    break;
+                case TBTaskLaunchAndWaitErrorExternalSignal:
+                    outcome = @"was terminated by a signal";
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (  outcome  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_WARNING, "'%s' %s",
+                    launchPath.lastPathComponent.UTF8String, outcome.UTF8String);
+            appendToString(stdErrStringPtr,
+                           [NSString stringWithFormat: @"tunnelblickd: '%@' %@\n",
+                            launchPath.lastPathComponent, outcome]);
+        } else {
+            asl_log(asl, log_msg, ASL_LEVEL_NOTICE, "Failed to run '%s': %s",
+                    launchPath.UTF8String, why.UTF8String);
+            appendToString(stdErrStringPtr,
+                           [NSString stringWithFormat: @"tunnelblickd: could not run '%@': %@\n",
+                            launchPath.lastPathComponent, why]);
+        }
     } else {
         status = [task terminationStatus];
     }
