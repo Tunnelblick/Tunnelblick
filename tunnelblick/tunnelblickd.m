@@ -1371,11 +1371,14 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
 
     NSArray * arguments = [command componentsSeparatedByString: @"\t"];
 
-    NSString * commandToDisplay = command;
-    NSRange r = [commandToDisplay rangeOfString: @"\t"];
-    if (  r.location != NSNotFound  ) {
-        commandToDisplay = [NSString stringWithFormat: @"%@ ...",
-                            [commandToDisplay substringToIndex: r.location]];
+    // First word only, escaped and truncated: it is client-controlled and can be up to ~128 KB
+    const char * firstWordC = [arguments.firstObject UTF8String];
+    NSString * commandToDisplay = escapeNonPrintables(firstWordC, MAX_COMMAND_BYTES_TO_LOG);
+
+    if (   (arguments.count > 1)
+        || (   (firstWordC != NULL)
+            && (strlen(firstWordC) > MAX_COMMAND_BYTES_TO_LOG))  ) {
+        commandToDisplay = [commandToDisplay stringByAppendingString: @" ..."];
     }
 
     //
