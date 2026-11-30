@@ -790,7 +790,7 @@ static BOOL restoreServicesFromFile(NSString *    path,
                     path.UTF8String, error.description.UTF8String);
         }
     } else {
-        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s kept for retry because not all services were restored",
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s will be retried at the next boot because not all services were restored",
                 path.UTF8String);
     }
 
