@@ -1240,7 +1240,7 @@ static BOOL get_request(char *       buffer,
                 // Do not log the entire buffer: it may contain a management password.
                 asl_log(asl, log_msg, ASL_LEVEL_ERR,
                         "Request started with '%s' but exceeded maximum length of %lu bytes.",
-                        escapeNonPrintables(buffer, MAX_REQUEST_BYTES_TO_LOG).UTF8String,
+                        escapeNonPrintables(buffer, MIN(totalBytes, MAX_REQUEST_BYTES_TO_LOG)).UTF8String,
                         (unsigned long)MAX_DAEMON_REQUEST_SIZE);
                 return NO;
             }
