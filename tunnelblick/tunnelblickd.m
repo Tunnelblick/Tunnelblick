@@ -1212,7 +1212,10 @@ static BOOL sendResponseToRequest(int        status,
     FILE * the_stream = fdopen(filedesc, "r+");
     if (  the_stream  ) {
         fprintf(the_stream, "%s%s%s%c", headerC, stdoutC, stderrC, '\0');
-        fclose(the_stream);
+        if (  fclose(the_stream) != 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not close output stream to client: %m");
+            return NO;
+        }
         return YES;
         //            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Responded to client; header = %s", headerC);
     } else {
