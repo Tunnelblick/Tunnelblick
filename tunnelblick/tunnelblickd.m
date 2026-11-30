@@ -1404,7 +1404,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
                                                                aslclient  asl,
                                                                aslmsg     log_msg) {
 
-    // Returns YES if should continue processing with the next request, NO if should stop
+    // Returns YES if should continue processing, NO if should stop
 
     NSArray * arguments = [command componentsSeparatedByString: @"\t"];
 
@@ -1426,7 +1426,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     errno = 0;
     struct passwd *pw = getpwuid(client_euid);
     if (  pw == NULL  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error = %m",
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error might be %m",
                 (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
         sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: unknown user\n", filedesc, asl, log_msg);
         return YES;
@@ -1487,7 +1487,7 @@ static BOOL process_request(char *       buffer,
                             aslclient    asl,
                             aslmsg       log_msg) {
 
-    // Returns YES if should continue processing with the next request, NO if should stop
+    // Returns YES if should continue processing, NO if should stop
 
     //        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Received %lu bytes from client including a terminating NL: '%s'", (unsigned long)nbytes, buffer);
 
@@ -1570,7 +1570,7 @@ int main(void) {
     aslclient       asl           = NULL;
     aslmsg          log_msg       = NULL;
     int             retval        = EXIT_FAILURE;
-    struct timespec idleTimeout = { TBD_IDLE_EXIT_DEFAULT_SECONDS, 0 };   // macOS supplies a 30 second value if there is no TimeOut entry in the launchd .plist
+    struct timespec idleTimeout = { TBD_IDLE_EXIT_DEFAULT_SECONDS, 0 };
     struct kevent   kev_init;
     struct kevent   kev_listener;
     launch_data_t   sockets_dict,
@@ -1672,7 +1672,7 @@ int main(void) {
         goto done;
     }
 
-    // If the .plist and macOS did not specify a TimeOut, default to 30 seconds
+    // A valid launchd TimeOut, if present, replaces the default idle time (it may not be supplied on current macOS)
     launch_data_t timeoutValue = launch_data_dict_lookup(checkin_response, LAUNCH_JOBKEY_TIMEOUT);
     if (  timeoutValue != NULL  ) {
         if (  launch_data_get_type(timeoutValue) == LAUNCH_DATA_INTEGER  ) {

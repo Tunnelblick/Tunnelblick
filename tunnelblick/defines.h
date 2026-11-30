@@ -79,8 +79,7 @@
 #define MAX_HOTKEY_IX 12
 
 
-// Size of buffer to hold request being received by tunnelblickd.
-// The entire request must be slightly smaller this buffer (see below).
+// Size of buffer to hold a request being received by a client of tunnelblickd.
 #define DAEMON_REQUEST_BUFFER_SIZE (128*1024)
 
 // Maximum size in bytes of a tunnelblickd request.
@@ -533,6 +532,8 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 // _ROOT_SCRIPT entries are for files with the .sh extension that run as root
 // _USER_SCRIPT entries are for files with the .sh extension that run as the user -- that is, if shouldRunScriptAsUserAtPath()
 // _EXECUTABLE  entries are for files with the .executable extension (in Deploy folders only)
+// _ROOT_EXEC   entries are for executables that only root runs
+// _ROOT_RO     entries are for files that only root may read, such as .mip management-password files
 // _READABLE    entries are for files (such as Info.plist files) that should be readable (by owner/group in private configurations, by everyone everywhere else)
 // _OTHER       entries are for all other files
 

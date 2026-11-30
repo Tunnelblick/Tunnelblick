@@ -68,7 +68,7 @@ typedef NS_ENUM(NSInteger, TBTaskLaunchAndWaitErrorCode) {
 // Returns NO otherwise, with an NSError * stored in *error if error is not NULL.
 //
 // NOTES:
-//      1. terminationTimeout, killTimeout, and pollingInterval must be finite.
+//      1. terminationTimeout, killTimeout, drainTimout, and pollingInterval must be finite.
 //      2. A terminationTimeout less than or equal to 0.0 disables termination requests.
 //      3. If a terminationTimeout is greater than TB_TASK_LAUNCH_AND_WAIT_MAX_TERMINATION_TIMEOUT, it will be limited to that value.
 //      4. A killTimeout less than or equal to 0.0 disables SIGKILL escalation.
