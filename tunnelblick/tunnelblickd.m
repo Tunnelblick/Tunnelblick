@@ -134,7 +134,7 @@ static BOOL setFdCloexec(int fd, aslclient asl, aslmsg log_msg) {
 
 static BOOL tunnelblickNotInApplications(void) {
 
-    // Returns TRUE if /Applications/Tunnelblick.app does not (or did not) exist for two seconds.
+    // Returns TRUE if /Applications/Tunnelblick.app does not (or did not) exist for TBD_APPLICATIONS_MISSING_SECONDS.
 
     static BOOL tunnelblickWasNotInApplications = FALSE;
 
@@ -144,7 +144,7 @@ static BOOL tunnelblickNotInApplications(void) {
 
     // Make sure it doesn't exist for a while, in case it is being replaced
     uint i;
-    for (  i=0; i<20; i++  ) {
+    for (  i=0; i<(TBD_APPLICATIONS_MISSING_SECONDS * 10); i++  ) {
         if (  [NSFileManager.defaultManager fileExistsAtPath: APPLICATIONS_TB_APP]  ) {
             return FALSE;
         }
@@ -427,9 +427,9 @@ static OSStatus runTool(uid_t        client_euid,
     // Timeouts are purposefully generous. The termination timeout is less than the
     // kill timeout to give the tool time to exit gracefully before being killed.
     @try {
-        launched = [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: 25.0
-                                                            killTimeout: 30.0
-                                                        pollingInterval: 0.1
+        launched = [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: TBD_HELPER_TERMINATE_SECONDS
+                                                            killTimeout: TBD_HELPER_KILL_SECONDS
+                                                        pollingInterval: TBD_HELPER_POLL_SECONDS
                                                                  stdOut: stdOutStringPtr
                                                                  stdErr: stdErrStringPtr
                                                                   error: &error];
@@ -1202,6 +1202,7 @@ static BOOL get_request(char *       buffer,
         requestSeconds = 30;
     }
     time_t deadline = time(NULL) + requestSeconds;
+    uint64_t deadlineNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + (uint64_t)requestSeconds * NSEC_PER_SEC;
 
     for (;;) {
 
@@ -1530,7 +1531,7 @@ int main(void) {
     aslclient       asl           = NULL;
     aslmsg          log_msg       = NULL;
     int             retval        = EXIT_FAILURE;
-    struct timespec timeout       = {  30, 0  };    // TimeOut value (macOS supplies a 30 second value if there is no TimeOut entry in the launchd .plist)
+    struct timespec idleTimeout = { TBD_IDLE_EXIT_DEFAULT_SECONDS, 0 };   // macOS supplies a 30 second value if there is no TimeOut entry in the launchd .plist
     struct kevent   kev_init;
     struct kevent   kev_listener;
     launch_data_t   sockets_dict,
@@ -1637,17 +1638,17 @@ int main(void) {
     if (  timeoutValue != NULL  ) {
         if (  launch_data_get_type(timeoutValue) == LAUNCH_DATA_INTEGER  ) {
             long long seconds = launch_data_get_integer(timeoutValue);
-            if (   (seconds >= DAEMON_MIN_TIMEOUT_SECONDS)
-                && (seconds <= DAEMON_MAX_TIMEOUT_SECONDS)  ) {
-                timeout.tv_sec = (time_t)seconds;
+            if (   (seconds >= TBD_IDLE_EXIT_MIN_SECONDS)
+                && (seconds <= TBD_IDLE_EXIT_MAX_SECONDS)  ) {
+                idleTimeout.tv_sec = (time_t)seconds;
             } else {
                 asl_log(asl, log_msg, ASL_LEVEL_WARNING,
                         "Ignoring TimeOut of %lld (must be %d to %d); using %ld seconds",
-                        seconds, DAEMON_MIN_TIMEOUT_SECONDS, DAEMON_MAX_TIMEOUT_SECONDS, (long)timeout.tv_sec);
+                        seconds, TBD_IDLE_EXIT_MIN_SECONDS, TBD_IDLE_EXIT_MAX_SECONDS, (long)idleTimeout.tv_sec);
             }
         } else {
             asl_log(asl, log_msg, ASL_LEVEL_WARNING,
-                    "Ignoring TimeOut because it is not an integer; using %ld seconds", (long)timeout.tv_sec);
+                    "Ignoring TimeOut because it is not an integer; using %ld seconds", (long)idleTimeout.tv_sec);
         }
     }
 
@@ -1759,7 +1760,7 @@ int main(void) {
 
         // Get the next event from the kernel event queue.
         int n_events;
-        if (  -1 == (n_events = kevent(kq, NULL, 0, &kev_listener, 1, &timeout))  ) {
+        if (  -1 == (n_events = kevent(kq, NULL, 0, &kev_listener, 1, &idleTimeout))  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error from kevent(): %m");
             goto done;
         } else if (  0 == n_events  ) {
@@ -1814,9 +1815,10 @@ int main(void) {
         // The idle kevent timeout does not apply to this accepted socket.
         // Without a receive timeout, a local client that connects and sends nothing
         // blocks this single-threaded daemon until the client closes.
-        struct timeval readTimeout;
-        readTimeout.tv_sec = timeout.tv_sec;
-        readTimeout.tv_usec = 0;
+
+        struct timeval readTimeout  = { TBD_CLIENT_REQUEST_SECONDS, 0 };
+        struct timeval writeTimeout = { TBD_CLIENT_WRITE_SECONDS,   0 };
+
         if (  0 != setsockopt(filedesc, SOL_SOCKET, SO_RCVTIMEO, &readTimeout, sizeof(readTimeout))  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "setsockopt(SO_RCVTIMEO) failed; error = %m");
             close(filedesc); // this isn't fatal
@@ -1825,7 +1827,7 @@ int main(void) {
         }
 
         // Set a write timeout, too.
-        if ( 0 != setsockopt(filedesc, SOL_SOCKET, SO_SNDTIMEO, &readTimeout, sizeof(readTimeout)) ) {
+        if ( 0 != setsockopt(filedesc, SOL_SOCKET, SO_SNDTIMEO, &writeTimeout, sizeof(writeTimeout)) ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "setsockopt(SO_SNDTIMEO) failed; error = %m");
             close(filedesc); // this isn't fatal
             filedesc = -1;
@@ -1853,7 +1855,7 @@ int main(void) {
         gResponseStarted = NO;
 
         @try {
-            BOOL ok = get_request(buffer, command_header, filedesc, timeout.tv_sec, asl, log_msg);
+            BOOL ok = get_request(buffer, command_header, filedesc, TBD_CLIENT_REQUEST_SECONDS, asl, log_msg);
             if (  ok  ) {
                 ok = process_request(buffer, command_header, client_euid, client_egid,
                                      filedesc, asl, log_msg);

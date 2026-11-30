@@ -21,6 +21,8 @@
 
 #import "NSTask+TB.h"
 
+#import "defines.h"
+
 
 NSErrorDomain const TBTaskLaunchAndWaitErrorDomain = @"TunnelblickErrorDomain";
 
@@ -537,7 +539,7 @@ return NO;                                                          \
     // After the task exits, a child that inherited the pipe can leave it
     // open. TBDrainPipe returns success on EAGAIN, so this loop must sleep
     // and give up instead of spinning.
-    uint64_t drainDeadlineNS = TBUptimeNanoseconds() + TBSecondsToNanoseconds(2.0);
+    uint64_t drainDeadlineNS = TBUptimeNanoseconds() + TBSecondsToNanoseconds(TASK_PIPE_DRAIN_SECONDS);
 
     while (   (   stdoutPipe
                && ( ! stdoutEOF )
