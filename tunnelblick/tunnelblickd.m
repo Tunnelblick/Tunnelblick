@@ -1070,6 +1070,13 @@ static BOOL get_request(char *       buffer,
 
     for (;;) {
 
+        if (   (sigtermReceived != 0)
+            && (errno == EINTR)  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_DEBUG,
+                    "SIGTERM received; exiting");
+            return NO;
+        }
+
         time_t now = time(NULL);
         if (  now >= deadline  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR,
@@ -1563,6 +1570,13 @@ int main(void) {
             goto done;
         }
 
+        if (   (sigtermReceived != 0)
+            && (errno == EINTR)  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "SIGTERM received; exiting");
+            retval = EXIT_SUCCESS;
+            goto done;
+        }
+        
         //
         // Per-loop initialization
         //
@@ -1597,13 +1611,6 @@ int main(void) {
         // Get the next event from the kernel event queue.
         int n_events;
         if (  -1 == (n_events = kevent(kq, NULL, 0, &kev_listener, 1, &timeout))  ) {
-
-            if (   (sigtermReceived != 0)
-                && (errno == EINTR)  ) {
-                asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "SIGTERM received; exiting");
-                retval = EXIT_SUCCESS;
-                goto done;
-            }
             asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error from kevent(): %m");
             goto done;
         } else if (  0 == n_events  ) {
