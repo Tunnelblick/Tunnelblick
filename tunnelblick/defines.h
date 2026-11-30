@@ -673,6 +673,10 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 // MUST match the last argument index
 #define OPENVPNSTART_ARG_MAX_IX                 10
 
+// argc counts argv[0] (the program path) and the indices above exclude it, so argc is the max index + 2
+_Static_assert(OPENVPNSTART_MAX_ARGC == OPENVPNSTART_ARG_MAX_IX + 2,
+               "OPENVPNSTART_MAX_ARGC must be OPENVPNSTART_ARG_MAX_IX + 2");
+
 
 //*************************************************************************************************
 // Bit masks for bitMask parameter of installer
