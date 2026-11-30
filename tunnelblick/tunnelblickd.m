@@ -1477,6 +1477,7 @@ static BOOL process_request(char *       buffer,
     NSString * rawCommand = [NSString stringWithUTF8String: rawCommandC];
     if (  rawCommand.length == 0) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Nothing to do!");
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: nothing to do!\n", filedesc, asl, log_msg);
         return YES;
     }
 
