@@ -1205,12 +1205,7 @@ static BOOL get_request(char *       buffer,
     uint64_t deadlineNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
     + (uint64_t)requestSeconds * NSEC_PER_SEC;
 
-        if (   (sigtermReceived != 0)
-            && (errno == EINTR)  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_DEBUG,
-                    "SIGTERM received; exiting");
-            return NO;
-        }
+    for (;;) {
 
         uint64_t nowNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         if (  nowNS >= deadlineNS  ) {
