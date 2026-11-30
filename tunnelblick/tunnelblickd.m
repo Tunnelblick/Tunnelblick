@@ -68,7 +68,6 @@
 // Maximum number of bytes of a request to log
 #define MAX_REQUEST_BYTES_TO_LOG (  strlen(TUNNELBLICKD_OPENVPNSTART_HEADER_C) + MAX_COMMAND_BYTES_TO_LOG  )
 
-static volatile sig_atomic_t sigtermReceived = 0;
 
 static gid_t gRootGroups[NGROUPS_MAX];
 static int   gRootGroupCount = -1;     // -1 = not saved yet
@@ -209,9 +208,7 @@ static BOOL sanityChecks(aslclient  asl,
 
 static void signal_handler(int signalNumber) {
 
-    if (  signalNumber == SIGTERM  ) {
-        sigtermReceived = 1;
-    }
+    (void)signalNumber;    // SIGTERM is observed through kqueue (EVFILT_SIGNAL); the handler only prevents the default action
 }
 
 static NSDictionary * getSafeEnvironment(NSString * userName,
