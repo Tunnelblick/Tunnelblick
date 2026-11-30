@@ -92,6 +92,8 @@
 // to build the entire response, which can be much larger than this buffer.
 #define DAEMON_RESPONSE_BUFFER_SIZE   (32*1024)
 
+#define TBD_LOG_ENTRY_MAX_CHARACTERS   4096
+
 // tunnelblickd timeouts, in seconds
 #define TBD_IDLE_EXIT_DEFAULT_SECONDS    30   // idle time before the daemon exits
 #define TBD_IDLE_EXIT_MIN_SECONDS         5

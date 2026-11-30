@@ -302,6 +302,10 @@ static NSString * TBMessageForLog(int         status,
 
     // Constructs a message for the log with any contents of stdOutStringPtr if status is nonzero,
     // and any contents of stdErrStringPtr.
+    //
+    // Clamps size of the message at TBD_LOG_ENTRY_MAX_CHARACTERS, but oesn't escape non-printables
+    // from the two strings; we want to be able to read the log entry.
+    //
     // Returns nil if the message would be of zero length.
 
     NSString * message = nil;
@@ -315,6 +319,10 @@ static NSString * TBMessageForLog(int         status,
     if (   (stdErrStringPtr != NULL)
         && ((*stdErrStringPtr).length != 0)  ) {
         message = [NSString stringWithFormat: @"%@stderr = '%@'", (message ? message : @""), *stdErrStringPtr];
+    }
+
+    if (  message.length > TBD_LOG_ENTRY_MAX_CHARACTERS  ) {
+        message = [message substringToIndex: TBD_LOG_ENTRY_MAX_CHARACTERS];
     }
 
     if (  message.length != 0  ) {
