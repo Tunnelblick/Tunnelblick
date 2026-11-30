@@ -947,44 +947,67 @@ static BOOL storeMip(NSString *  cfgName,
     }
 
     //
-    // Open the .mip file, write out the password, set its final permissions, close the file, and log the results
+    // Write to a temporary file in the same directory, then rename() it over the .mip.
     //
 
-    mode_t oldUmask = umask(0077);
-
-    FILE * file = fopen(pathC, "w");
-    if (  file == NULL  ) {
-        umask(oldUmask);
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to open '%s' for writing", pathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to open '%s' for writing", pathC];
+    // mkstemp() creates the file with O_EXCL and mode 0600, so there is no window with loose permissions,
+    // and no umask change is needed.
+    NSString * tmpTemplate = [L_AS_T_MIPS stringByAppendingPathComponent: @".mip-tmp-XXXXXX"];
+    char tmpPathC[PATH_MAX];
+    if (  strlcpy(tmpPathC, [tmpTemplate fileSystemRepresentation], sizeof(tmpPathC)) >= sizeof(tmpPathC)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Temporary path too long");
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Unable to create temporary file"];
         return NO;
     }
 
-    umask(oldUmask);
+    int fd = mkstemp(tmpPathC);
+    if (  fd == -1  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to create a temporary file for '%s': %m", pathC);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to create a temporary file for '%s'", pathC];
+        return NO;
+    }
 
     size_t len = strlen(passwordC);
-    size_t wrote = fwrite(passwordC, 1, len, file);
-    if (  wrote != len  ) {
-        fclose(file);
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to write to '%s'", pathC);
+
+    if (  ! writeAll(fd, passwordC, len)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to write to '%s': %m", tmpPathC);
         *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write to '%s'", pathC];
+        close(fd);
+        unlink(tmpPathC);
         return NO;
     }
 
-    if (  fchmod(fileno(file), PERMS_SECURED_ROOT_RO) != 0  ) {
-        fclose(file);
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to chmod '%s' to %o", pathC, PERMS_SECURED_ROOT_RO);
+    if (  fchmod(fd, PERMS_SECURED_ROOT_RO) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to chmod '%s' to %o: %m", tmpPathC, PERMS_SECURED_ROOT_RO);
         *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to chmod '%s' to 0%3o", pathC, PERMS_SECURED_ROOT_RO];
+        close(fd);
+        unlink(tmpPathC);
         return NO;
     }
 
-    if (  fclose(file) != 0  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to close '%s'", pathC);
+    if (  fsync(fd) != 0  ) {      // make sure the data is on disk before it replaces the old file
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to fsync '%s': %m", tmpPathC);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write '%s'", pathC];
+        close(fd);
+        unlink(tmpPathC);
+        return NO;
+    }
+
+    if (  close(fd) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to close '%s': %m", tmpPathC);
         *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to close '%s'", pathC];
+        unlink(tmpPathC);
         return NO;
     }
 
-    asl_log(asl, log_msg, ASL_LEVEL_INFO, "Wrote %lu bytes to '%s'", wrote, pathC);
+    if (  rename(tmpPathC, pathC) != 0  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to rename '%s' to '%s': %m", tmpPathC, pathC);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to replace '%s'", pathC];
+        unlink(tmpPathC);
+        return NO;
+    }
+
+    asl_log(asl, log_msg, ASL_LEVEL_INFO, "Wrote %lu bytes to '%s'", (unsigned long)len, pathC);
 
     return YES;
 }
