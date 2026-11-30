@@ -881,6 +881,32 @@ static void removeShutdownFlagFile(aslclient  asl,
     }
 }
 
+static BOOL writeAll(int fd, const void * bytes, size_t length) {
+
+    // Writes all of the bytes, retrying after EINTR and after partial writes.
+    // Returns NO on any other error, including a send timeout (EAGAIN).
+
+    const char * p = (const char *)bytes;
+
+    while (  length > 0  ) {
+        ssize_t n = write(fd, p, length);
+        if (  n < 0  ) {
+            if (  errno == EINTR  ) {
+                continue;
+            }
+            return NO;
+        }
+        if (  n == 0  ) {
+            errno = EIO;     // should not happen on a socket; avoid spinning
+            return NO;
+        }
+        p      += n;
+        length -= (size_t)n;
+    }
+
+    return YES;
+}
+
 static BOOL storeMip(NSString *  cfgName,
                      NSString *  password,
                      NSString ** stdoutStringPtr,
@@ -1258,32 +1284,6 @@ static BOOL get_request(char *       buffer,
                 "Received %lu bytes but they were not a valid UTF-8 string",
                 (unsigned long)(totalBytes - 1));
         return NO;
-    }
-
-    return YES;
-}
-
-static BOOL writeAll(int fd, const void * bytes, size_t length) {
-
-    // Writes all of the bytes, retrying after EINTR and after partial writes.
-    // Returns NO on any other error, including a send timeout (EAGAIN).
-
-    const char * p = (const char *)bytes;
-
-    while (  length > 0  ) {
-        ssize_t n = write(fd, p, length);
-        if (  n < 0  ) {
-            if (  errno == EINTR  ) {
-                continue;
-            }
-            return NO;
-        }
-        if (  n == 0  ) {
-            errno = EIO;     // should not happen on a socket; avoid spinning
-            return NO;
-        }
-        p      += n;
-        length -= (size_t)n;
     }
 
     return YES;
