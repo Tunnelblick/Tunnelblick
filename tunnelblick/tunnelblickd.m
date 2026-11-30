@@ -72,6 +72,7 @@ static volatile sig_atomic_t sigtermReceived = 0;
 
 static gid_t gRootGroups[NGROUPS_MAX];
 static int   gRootGroupCount = -1;     // -1 = not saved yet
+static BOOL  gFatalIdentityError = NO; // set when we could not get back to root
 
 static BOOL saveRootGroups(aslclient asl, aslmsg log_msg) {
 
@@ -290,18 +291,8 @@ static BOOL becomeTheClient(uid_t       client_euid,
     return TRUE;
 }
 
-static void becomeRoot(aslclient  asl,
-                       aslmsg     log_msg) {
-
-    if (  restoreRootIdentity(asl, log_msg)  ) {
-        return;
-    }
-
-    // Can't safely continue as a half-privileged process
-    if (  asl != NULL  ) {
-        asl_close(asl);
-    }
-    exit(OPENVPNSTART_TUNNELBLICKD_ERROR);
+static BOOL becomeRoot(aslclient asl, aslmsg log_msg) {
+    return restoreRootIdentity(asl, log_msg);   // logs its own errors
 }
 
 static NSString * TBMessageForLog(int         status,
@@ -447,9 +438,13 @@ static OSStatus runTool(uid_t        client_euid,
 
     // Always go back to root, whatever happened above
     if (  becameTheClient  ) {
-        becomeRoot(asl, log_msg);
+        if (  ! becomeRoot(asl, log_msg)  ) {
+            gFatalIdentityError = YES;
+            asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Could not restore root identity; will exit after this request");
+            appendToString(stdErrStringPtr, @"tunnelblickd: internal error; the daemon will restart\n");
+            // Keep `status` as the tool reported it. The command ran, so don't report it as failed.
+        }
     }
-
     OSStatus status = OPENVPNSTART_TUNNELBLICKD_ERROR;
 
     if (  ! launched  ) {
@@ -1400,7 +1395,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
                           asl,
                           log_msg);
 
-    return YES;
+    return ! gFatalIdentityError;    // NO means "stop", which main() already treats as goto done
 }
 
 static BOOL process_request(char *       buffer,
@@ -1680,6 +1675,12 @@ int main(void) {
             && (errno == EINTR)  ) {
             asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "SIGTERM received; exiting");
             retval = EXIT_SUCCESS;
+            goto done;
+        }
+
+        if (  gFatalIdentityError  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Exiting because root identity could not be restored");
+            retval = EXIT_FAILURE;
             goto done;
         }
 
