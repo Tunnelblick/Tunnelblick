@@ -860,34 +860,34 @@ typedef enum
 
 
 
-#define TBSYNTHESIZE_OBJECT(copyRetain, type, name, setname) \
--(type) name                                                 \
-{                                                            \
-return [[name copyRetain] autorelease];                      \
-}                                                            \
-\
--(void) setname: (type) newValue                             \
-{                                                            \
-[newValue copyRetain];                                       \
-[name release];                                              \
-name = newValue;                                             \
-}                                                            \
+#define TBSYNTHESIZE_OBJECT(copyRetain, type, name, setname)                       \
+-(type) name                                                                       \
+{                                                                                  \
+return [[name copyRetain] autorelease];                                            \
+}                                                                                  \
+                                                                                   \
+-(void) setname: (type) newValue                                                   \
+{                                                                                  \
+newValue = [newValue copyRetain]; /* keep the returned object (+1, owned by us) */ \
+[name release];                                                                    \
+name = newValue;                                                                   \
+}                                                                                  \
 
 
-#define TBSYNTHESIZE_OBJECT_GET(copyRetain, type, name) \
--(type) name                                            \
-{                                                       \
-return [[name copyRetain] autorelease];                 \
-}                                                       \
+#define TBSYNTHESIZE_OBJECT_GET(copyRetain, type, name)                            \
+-(type) name                                                                       \
+{                                                                                  \
+return [[name copyRetain] autorelease];                                            \
+}                                                                                  \
 
 
-#define TBSYNTHESIZE_OBJECT_SET(copyRetain, type, name, setname) \
--(void) setname: (type) newValue                                 \
-{                                                                \
-[newValue copyRetain];                                           \
-[name release];                                                  \
-name = newValue;                                                 \
-}                                                                \
+#define TBSYNTHESIZE_OBJECT_SET(copyRetain, type, name, setname)                   \
+-(void) setname: (type) newValue                                                   \
+{                                                                                  \
+newValue = [newValue copyRetain]; /* keep the returned object (+1, owned by us) */ \
+[name release];                                                                    \
+name = newValue;                                                                   \
+}                                                                                  \
 
 
 
