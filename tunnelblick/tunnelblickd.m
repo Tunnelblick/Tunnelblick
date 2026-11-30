@@ -73,6 +73,7 @@ static volatile sig_atomic_t sigtermReceived = 0;
 static gid_t gRootGroups[NGROUPS_MAX];
 static int   gRootGroupCount = -1;     // -1 = not saved yet
 static BOOL  gFatalIdentityError = NO; // set when we could not get back to root
+static BOOL  gResponseStarted = NO;    // reset for each request
 
 static BOOL saveRootGroups(aslclient asl, aslmsg log_msg) {
 
@@ -1284,6 +1285,8 @@ static BOOL sendResponseToRequest(int        status,
     //
     // The stdout string follows the header, the stderr string follows the stdout string, and a \0 follows that.
 
+    gResponseStarted = YES;
+
     unsigned long outLen = stdoutString.length;
     const char * stdoutC = stdoutString.UTF8String;
     if (  stdoutC == NULL ) {
@@ -1807,33 +1810,53 @@ int main(void) {
             continue;
         }
 
-        //
-        // Get the request from the client
-        //
-        BOOL ok = get_request(buffer,
-                              command_header,
-                              filedesc,
-                              timeout.tv_sec,
-                              asl,
-                              log_msg);
+        BOOL stopDaemon = NO;
+        gResponseStarted = NO;
 
-        if (  ok  ) {
-            ok = process_request(buffer,
-                                 command_header,
-                                 client_euid,
-                                 client_egid,
-                                 filedesc,
-                                 asl,
-                                 log_msg);
-            if (  ! ok  ) {
-                goto done;
+        @try {
+            BOOL ok = get_request(buffer, command_header, filedesc, timeout.tv_sec, asl, log_msg);
+            if (  ok  ) {
+                ok = process_request(buffer, command_header, client_euid, client_egid,
+                                     filedesc, asl, log_msg);
+                if (  ! ok  ) {
+                    stopDaemon = YES;
+                }
             }
+        } @catch (NSException * e) {
+
+            // Log the name and the stack, not -reason: a reason can embed request text,
+            // which may include a management password.
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Exception '%s' while handling a request:\n%s",
+                    e.name.UTF8String, [[[e callStackSymbols] description] UTF8String]);
+
+            // If the exception hit while impersonating the client, get back to root first
+            if (   (geteuid() != 0)
+                || (getegid() != 0)  ) {
+                if (  ! restoreRootIdentity(asl, log_msg)  ) {
+                    gFatalIdentityError = YES;
+                }
+            }
+
+            if (  ! gResponseStarted  ) {
+                @try {
+                    sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR,
+                                          @"",
+                                          @"tunnelblickd: internal error handling the request\n",
+                                          filedesc, asl, log_msg);
+                } @catch (NSException * ignored) {
+                }
+            }
+        }
+
+        if (   stopDaemon
+            || gFatalIdentityError  ) {
+            goto done;
         }
 
         if (  filedesc != -1  ) {
             close(filedesc);
             filedesc = -1;
-        };
+        }
 
         // Continue processing requests
         //***************************************************************************************
