@@ -828,7 +828,7 @@ typedef enum
 //*************************************************************************************************
 #define CSTRING_FROM_BOOL(arg) (  (arg) ? "YES" : "NO"  )
 
-#define CFReleaseIfNotNULL(thing) (  (thing == NULL) ? 0 : CFRelease(thing)  )
+#define CFReleaseIfNotNULL(thing) do { if ((thing) != NULL) CFRelease(thing); } while (0)
 
 //*************************************************************************************************
 // Debugging macro to NSLog if a specified preference is TRUE
