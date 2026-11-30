@@ -725,102 +725,94 @@ static BOOL isFirstRunAfterBoot(aslclient asl, aslmsg log_msg) {
     return YES;
 }
 
-static void restoreSecondary(aslclient  asl,
-                             aslmsg     log_msg) {
+static BOOL restoreServicesFromFile(NSString *    path,
+                                    NSArray  *    argumentsTemplate,   // arguments to networkservices, "%@" will be replaced with a service name
+                                    NSString *    enabledDescription,
+                                    NSString *    failedDescription,
+                                    aslclient     asl,
+                                    aslmsg        log_msg) {
 
-    NSString * path = @"/Library/Application Support/Tunnelblick/restore-secondary.txt";
-
-    if (  ! [NSFileManager.defaultManager fileExistsAtPath: path]  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "restore-secondary.txt does not exist");
-        return;
-    }
-
-    NSError * error;
+    NSError * error = nil;
     NSString * servicesString = [NSString stringWithContentsOfFile: path
                                                           encoding: NSUTF8StringEncoding
                                                              error: &error];
 
-    if (  ! servicesString  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not read %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        return;
+    if (  servicesString == nil  ) {
+        if (   [error.domain isEqualToString: NSCocoaErrorDomain]
+            && (   (error.code == NSFileReadNoSuchFileError)
+                || (error.code == NSFileNoSuchFileError)  )  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "%s does not exist", path.UTF8String);
+            return YES;
+        }
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not read %s; error was %s",
+                path.UTF8String, error.description.UTF8String);
+        return NO;
     }
 
-    NSArray * services = [servicesString componentsSeparatedByString: @"\n"];
-    NSString * service;
-    NSEnumerator * e = [services objectEnumerator];
-    BOOL processed_a_service = FALSE;
-    while (  (service = [e nextObject])  ) {
-        if (  [service length] != 0  ) {
-            processed_a_service = TRUE;
-            NSArray * arguments = @[@"-setnetworkserviceenabled", service, @"on"];
-            OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
-            if (  status == 0  ) {
-                asl_log(asl, log_msg, ASL_LEVEL_INFO, "Re-enabled %s", [service UTF8String]);
-            } else {
-                asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to re-enable %s", status, [service UTF8String]);
-            }
+    BOOL allSucceeded = YES;
+    BOOL processedService = NO;
+
+    for (  NSString * service in [servicesString componentsSeparatedByString: @"\n"]  ) {
+        if (  service.length == 0  ) {
+            continue;
+        }
+        processedService = YES;
+
+        NSMutableArray * arguments = [NSMutableArray arrayWithCapacity: argumentsTemplate.count];
+        for (  NSString * component in argumentsTemplate  ) {
+            [arguments addObject: (  [component isEqualToString: @"%@"] ? service : component  )];
+        }
+
+        OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP,
+                                  arguments, nil, nil, asl, log_msg);
+        if (  status == 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_INFO, enabledDescription.UTF8String, service.UTF8String);
+        } else {
+            allSucceeded = NO;
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, failedDescription.UTF8String, status, service.UTF8String);
         }
     }
-    if (  ! processed_a_service  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
-                [path UTF8String], [servicesString UTF8String]);
+
+    if (  ! processedService  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING,
+                "%s exists but does not include any service names. Contents = '%s'",
+                path.UTF8String, servicesString.UTF8String);
     }
 
-    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
-        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
+    // Delete the file only after processing, and only if there were no failures.
+    // Keeping it on failure lets the restore be retried on the next launch.
+    if (  allSucceeded  ) {
+        if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", path.UTF8String);
+        } else if (  ! (   [error.domain isEqualToString: NSCocoaErrorDomain]
+                        && (error.code == NSFileNoSuchFileError)  )  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s",
+                    path.UTF8String, error.description.UTF8String);
+        }
     } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        // Fall through to continue even though the error happened to report that file can't be read or to restore the secondary services if it can be read
+        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s kept for retry because not all services were restored",
+                path.UTF8String);
     }
+
+    return allSucceeded;
 }
 
-static void restoreIpv6(aslclient  asl,
-                        aslmsg     log_msg) {
+static void restoreSecondary(aslclient asl, aslmsg log_msg) {
 
-    NSString * path = @"/Library/Application Support/Tunnelblick/restore-ipv6.txt";
+    restoreServicesFromFile(@"/Library/Application Support/Tunnelblick/restore-secondary.txt",
+                            @[ @"-setnetworkserviceenabled", @"%@", @"on" ],
+                            @"Re-enabled %s",
+                            @"Failed with status %d while trying to re-enable %s",
+                            asl, log_msg);
+}
 
-    if (  ! [NSFileManager.defaultManager fileExistsAtPath: path]  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "restore-ipv6.txt does not exist");
-        return;
-    }
+static void restoreIpv6(aslclient asl, aslmsg log_msg) {
 
-    NSError * error;
-    NSString * servicesString = [NSString stringWithContentsOfFile: path
-                                                          encoding: NSUTF8StringEncoding
-                                                             error: &error];
-
-    if (  ! servicesString  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not read %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        return;
-    }
-
-    NSArray * services = [servicesString componentsSeparatedByString: @"\n"];
-    NSString * service;
-    NSEnumerator * e = [services objectEnumerator];
-    BOOL processed_a_service = FALSE;
-    while (  (service = [e nextObject])  ) {
-        if (  [service length] != 0  ) {
-            processed_a_service = TRUE;
-            NSArray * arguments = [NSArray arrayWithObjects: @"-setv6automatic", service, nil];
-            OSStatus status = runTool(0, 0, @"root", @"/var/root", TOOL_PATH_FOR_NETWORKSETUP, arguments, nil, nil, asl, log_msg);
-            if (  status == 0  ) {
-                asl_log(asl, log_msg, ASL_LEVEL_INFO, "Restored IPv6 to 'Automatic' for %s", [service UTF8String]);
-            } else {
-                asl_log(asl, log_msg, ASL_LEVEL_ERR, "Failed with status %d while trying to restore IPv6 to 'Automatic' for %s", status, [service UTF8String]);
-            }
-        }
-    }
-    if (  ! processed_a_service  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_WARNING, "%s exists but does not include any service names. Contents = '%s'",
-                [path UTF8String], [servicesString UTF8String]);
-    }
-
-    if (  [NSFileManager.defaultManager removeItemAtPath: path error: &error]) {
-        asl_log(asl, log_msg, ASL_LEVEL_INFO, "Deleted %s", [path UTF8String]);
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not delete %s; error was %s", [path UTF8String], [[error description] UTF8String]);
-        // Fall through to continue even though the error happened to report that file can't be read or to restore IPv6 if it can be read
-    }
+    restoreServicesFromFile(@"/Library/Application Support/Tunnelblick/restore-ipv6.txt",
+                            @[ @"-setv6automatic", @"%@" ],
+                            @"Restored IPv6 to 'Automatic' for %s",
+                            @"Failed with status %d while trying to restore IPv6 to 'Automatic' for %s",
+                            asl, log_msg);
 }
 
 static void clearExpectedDisconnectFolder(aslclient  asl,
