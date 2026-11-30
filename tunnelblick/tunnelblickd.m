@@ -1271,6 +1271,32 @@ static BOOL get_request(char *       buffer,
     return YES;
 }
 
+static BOOL writeAll(int fd, const void * bytes, size_t length) {
+
+    // Writes all of the bytes, retrying after EINTR and after partial writes.
+    // Returns NO on any other error, including a send timeout (EAGAIN).
+
+    const char * p = (const char *)bytes;
+
+    while (  length > 0  ) {
+        ssize_t n = write(fd, p, length);
+        if (  n < 0  ) {
+            if (  errno == EINTR  ) {
+                continue;
+            }
+            return NO;
+        }
+        if (  n == 0  ) {
+            errno = EIO;     // should not happen on a socket; avoid spinning
+            return NO;
+        }
+        p      += n;
+        length -= (size_t)n;
+    }
+
+    return YES;
+}
+
 static BOOL sendResponseToRequest(int        status,
                                   NSString * stdoutString,
                                   NSString * stderrString,
@@ -1284,47 +1310,45 @@ static BOOL sendResponseToRequest(int        status,
     // the unsigned length of the stderr NSString, and a newline. (The numbers are each separated by one space.)
     //
     // The stdout string follows the header, the stderr string follows the stdout string, and a \0 follows that.
+    //
+    // Returns YES if everything was written, NO otherwise.
+    // Does NOT close filedesc. The caller owns it and must close it exactly once.
 
     gResponseStarted = YES;
 
-    unsigned long outLen = stdoutString.length;
-    const char * stdoutC = stdoutString.UTF8String;
-    if (  stdoutC == NULL ) {
-        stdoutC = (  (outLen == 0)
-                   ? ""
-                   : "(invalid UTF8)");
-        outLen = strlen(stdoutC); // length of NSString == length of C string because it is empty or all ASCII
-    }
-    unsigned long errLen = stderrString.length;
-    const char * stderrC = stderrString.UTF8String;
-    if (  stderrC == NULL ) {
-        stderrC = (  (errLen == 0)
-                   ? ""
-                   : "(invalid UTF8)");
-        errLen = strlen(stderrC); // length of NSString == length of C string because it is empty or all ASCII
-    }
+    if (  stdoutString == nil  ) { stdoutString = @""; }
+    if (  stderrString == nil  ) { stderrString = @""; }
 
-    const char * headerC = [[NSString stringWithFormat: @"%ld %lu %lu\n",
-                             (long)status, outLen, errLen]
-                            UTF8String];
-    if (  headerC == NULL) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not create header");
+    NSString * header = [NSString stringWithFormat: @"%ld %lu %lu\n",
+                         (long)status,
+                         (unsigned long)[stdoutString length],
+                         (unsigned long)[stderrString length]];
+
+    NSData * headerData = [header       dataUsingEncoding: NSUTF8StringEncoding allowLossyConversion: YES];
+    NSData * outData    = [stdoutString dataUsingEncoding: NSUTF8StringEncoding allowLossyConversion: YES];
+    NSData * errData    = [stderrString dataUsingEncoding: NSUTF8StringEncoding allowLossyConversion: YES];
+
+    if (   (headerData == nil)
+        || (outData    == nil)
+        || (errData    == nil)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not encode the response as UTF-8");
         return NO;
     }
 
-    FILE * the_stream = fdopen(filedesc, "r+");
-    if (  the_stream  ) {
-        fprintf(the_stream, "%s%s%s%c", headerC, stdoutC, stderrC, '\0');
-        if (  fclose(the_stream) != 0  ) {
-            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not close output stream to client: %m");
-            return NO;
-        }
-        return YES;
-        //            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Responded to client; header = %s", headerC);
-    } else {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not open stream to output to client: %m");
+    NSMutableData * response = [NSMutableData dataWithCapacity: headerData.length + outData.length + errData.length + 1];
+    [response appendData: headerData];
+    [response appendData: outData];
+    [response appendData: errData];
+
+    const char nul = '\0';
+    [response appendBytes: &nul length: 1];
+
+    if (  ! writeAll(filedesc, response.bytes, response.length)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Error writing the response to the client: %m");
         return NO;
     }
+
+    return YES;
 }
 
 static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * command,
