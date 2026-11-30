@@ -333,7 +333,7 @@ return NO;                                                          \
                                          code: TBTaskLaunchAndWaitErrorNonFiniteInterval
                                      userInfo:  @{
                 NSLocalizedDescriptionKey :
-                    @"killTimeout, terminationTimeout, and pollingInterval must be finite."
+                    @"killTimeout, terminationTimeout, drainTimeout, and pollingInterval must be finite."
             }];
         }
         return NO;
