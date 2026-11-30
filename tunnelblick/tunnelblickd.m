@@ -1394,17 +1394,20 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     if (  pw == NULL  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error = %m",
                 (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        return NO;
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: unknown user\n", filedesc, asl, log_msg);
+        return YES;
     }
     NSString * userName = [NSString stringWithCString: pw->pw_name encoding: NSUTF8StringEncoding];
     if (  userName == nil  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret username as UTF-8");
-        return NO;
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret username as UTF-8\n", filedesc, asl, log_msg);
+        return YES;
     }
     NSString * userHome = [NSString stringWithCString: pw->pw_dir  encoding: NSUTF8StringEncoding];
     if (  userHome == nil  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret userhome as UTF-8");
-        return NO;
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: ould not interpret userhome as UTF-8\n", filedesc, asl, log_msg);
+        return YES;
     }
 
     // Set up to have tunnelblick-helper to do the work
