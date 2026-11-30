@@ -566,8 +566,8 @@ static void updateLastBootInfo(NSTimeInterval   mostRecentBoot,
 }
 
 
-static BOOL isFirstRunAfterBoot(aslclient asl,
-                                aslmsg    log_msg) {
+static BOOL isFirstRunAfterBootUsingBootTime(aslclient asl,
+                                             aslmsg    log_msg) {
 
     // Consider this to be the first run after boot if
     //
@@ -629,6 +629,104 @@ static BOOL isFirstRunAfterBoot(aslclient asl,
     }
 
     return firstRunAfterBoot;
+}
+
+static NSString * currentBootSessionUUID(NSError ** error) {
+
+    char buffer[64];
+    size_t size = sizeof(buffer);
+
+    if (  sysctlbyname("kern.bootsessionuuid", buffer, &size, NULL, 0) != 0  ) {
+        int savedErrno = errno;
+        if (  error != NULL  ) {
+            *error = [NSError errorWithDomain: NSPOSIXErrorDomain
+                                         code: savedErrno
+                                     userInfo: @{NSLocalizedDescriptionKey:
+                                                     [NSString stringWithFormat: @"Could not read kern.bootsessionuuid: %s",
+                                                      strerror(savedErrno)]}];
+        }
+        return nil;
+    }
+
+    buffer[sizeof(buffer) - 1] = '\0';
+    NSString * uuid = [NSString stringWithUTF8String: buffer];
+    NSUUID * check = (  uuid ? [[[NSUUID alloc] initWithUUIDString: uuid] autorelease] : nil  );
+    if (  check == nil  ) {
+        if (  error != NULL  ) {
+            *error = [NSError errorWithDomain: @"BootSessionError" code: 1
+                                     userInfo: @{NSLocalizedDescriptionKey: @"kern.bootsessionuuid is not a valid UUID"}];
+        }
+        return nil;
+    }
+
+    return uuid;
+}
+
+static BOOL isFirstRunAfterBoot(aslclient asl, aslmsg log_msg) {
+
+    // Consider this to be the first run after boot if
+    //
+    //    (A) L_AS_T/last-reboot-info.txt does not exist; or
+    //    (B) it contains a boot-session UUID different from the current one; or
+    //    (C) it contains something that is not a UUID (written by an older version
+    //        that stored a boot time), and that boot time is 5 or more seconds
+    //        different from the current boot time.
+    //
+    // If the boot-session UUID cannot be read, falls back to the boot-time method.
+
+    NSError * error = nil;
+
+    NSString * current = currentBootSessionUUID(&error);
+    if (  current == nil  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "%s; using the boot time instead",
+                error.localizedDescription.UTF8String);
+        return isFirstRunAfterBootUsingBootTime(asl, log_msg);
+    }
+
+    NSString * stored = [NSString stringWithContentsOfFile: BOOT_INFO_FILE_PATH
+                                                  encoding: NSUTF8StringEncoding
+                                                     error: &error];
+    stored = [stored stringByTrimmingCharactersInSet: NSCharacterSet.whitespaceAndNewlineCharacterSet];
+
+    BOOL firstRun;
+
+    if (  stored == nil  ) {
+        if (   [error.domain isEqualToString: NSCocoaErrorDomain]
+            && (   (error.code == NSFileReadNoSuchFileError)
+                || (error.code == NSFileNoSuchFileError)  )  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_INFO, "%s doesn't exist; this is the first run after boot",
+                    BOOT_INFO_FILE_PATH.UTF8String);
+            firstRun = YES;
+        } else {
+            asl_log(asl, log_msg, ASL_LEVEL_ALERT,
+                    "Error reading '%s': %s\nConsidering this to not be the first run after boot",
+                    BOOT_INFO_FILE_PATH.UTF8String, error.description.UTF8String);
+            return NO;
+        }
+    } else if (  [[[NSUUID alloc] initWithUUIDString: stored] autorelease] != nil  ) {
+        firstRun = ! ([stored caseInsensitiveCompare: current] == NSOrderedSame);
+    } else {
+        // Old format: a boot time. Use it once, then switch the file to the UUID.
+        NSTimeInterval bootNow = systemBootSecondsSinceEpoch(&error);
+        firstRun = (   (bootNow == 0.0)
+                    || (fabs([stored doubleValue] - bootNow) >= 5.0)  );
+    }
+
+    if (  ! firstRun  ) {
+        return NO;
+    }
+
+    if (  ! [current writeToFile: BOOT_INFO_FILE_PATH
+                      atomically: YES
+                        encoding: NSUTF8StringEncoding
+                           error: &error]  ) {
+        // Without a record, every launch would look like a first run and repeat the restore work
+        asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Could not write '%s': %s\nConsidering this to not be the first run after boot",
+                BOOT_INFO_FILE_PATH.UTF8String, error.description.UTF8String);
+        return NO;
+    }
+
+    return YES;
 }
 
 static void restoreSecondary(aslclient  asl,
