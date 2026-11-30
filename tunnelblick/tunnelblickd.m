@@ -1280,7 +1280,7 @@ static BOOL get_request(char *       buffer,
     if (   (memchr(buffer, '\0', totalBytes) != NULL)
         || (memchr(buffer, '\n', totalBytes - 1) != NULL)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
-                "Error from read(): %m");
+                "Request contains a NUL or an LF other than the terminating LF");
         return NO;
     }
 
@@ -1289,19 +1289,14 @@ static BOOL get_request(char *       buffer,
 
     // Ignore the request unless it begins with the expected header.
     if ( strncmp(buffer, command_header, headerLength) != 0 ) {
-
-        // Do not log buffer: invalid data could include a password or arbitrary attacker-controlled bytes.
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "Received %lu bytes but request did not start with a valid header.",
                 (unsigned long)(totalBytes - 1));
-
         return NO;
     }
 
     // Ignore the request unless it is valid UTF-8.
     if ( [NSString stringWithUTF8String: buffer] == NULL ) {
-
-        // Do not log buffer: invalid data could include a password or arbitrary attacker-controlled bytes.
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "Received %lu bytes but they were not a valid UTF-8 string",
                 (unsigned long)(totalBytes - 1));
