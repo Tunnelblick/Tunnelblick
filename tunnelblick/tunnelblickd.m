@@ -343,7 +343,7 @@ static NSString * escapeNonPrintables(const char * input, size_t max_length) {
         return @"(NULL)";
     }
 
-    size_t len = strlen(input);
+    size_t len = strnlen(input, max_length);
     if (  len > max_length  ) {
         len = max_length;
     }
