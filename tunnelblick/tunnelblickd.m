@@ -429,6 +429,7 @@ static OSStatus runTool(uid_t        client_euid,
     @try {
         launched = [task tbLaunchAndWaitUntilDoneWithTerminationTimeout: TBD_HELPER_TERMINATE_SECONDS
                                                             killTimeout: TBD_HELPER_KILL_SECONDS
+                                                           drainTimeout: TBD_TASK_PIPE_DRAIN_SECONDS
                                                         pollingInterval: TBD_HELPER_POLL_SECONDS
                                                                  stdOut: stdOutStringPtr
                                                                  stdErr: stdErrStringPtr

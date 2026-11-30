@@ -97,6 +97,7 @@ typedef NS_ENUM(NSInteger, TBTaskLaunchAndWaitErrorCode) {
 
 -(BOOL) tbLaunchAndWaitUntilDoneWithTerminationTimeout: (NSTimeInterval)                   terminationTimeout
                                            killTimeout: (NSTimeInterval)                   killTimeout
+                                          drainTimeout: (NSTimeInterval)                   drainTimeout
                                        pollingInterval: (NSTimeInterval)                   pollingInterval
                                                 stdOut: (NSString * _Nullable * _Nullable) stdOut
                                                 stdErr: (NSString * _Nullable * _Nullable) stdErr

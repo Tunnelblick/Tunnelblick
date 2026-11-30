@@ -309,6 +309,7 @@ return NO;                                                          \
 
 -(BOOL) tbLaunchAndWaitUntilDoneWithTerminationTimeout: (NSTimeInterval)                   terminationTimeout
                                            killTimeout: (NSTimeInterval)                   killTimeout
+                                          drainTimeout: (NSTimeInterval)                   drainTimeout
                                        pollingInterval: (NSTimeInterval)                   pollingInterval
                                                 stdOut: (NSString * _Nullable * _Nullable) stdOut
                                                 stdErr: (NSString * _Nullable * _Nullable) stdErr
@@ -539,7 +540,7 @@ return NO;                                                          \
     // After the task exits, a child that inherited the pipe can leave it
     // open. TBDrainPipe returns success on EAGAIN, so this loop must sleep
     // and give up instead of spinning.
-    uint64_t drainDeadlineNS = TBUptimeNanoseconds() + TBSecondsToNanoseconds(TASK_PIPE_DRAIN_SECONDS);
+    uint64_t drainDeadlineNS = TBUptimeNanoseconds() + TBSecondsToNanoseconds(drainTimeout);
 
     while (   (   stdoutPipe
                && ( ! stdoutEOF )

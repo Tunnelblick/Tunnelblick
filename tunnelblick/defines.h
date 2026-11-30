@@ -79,11 +79,6 @@
 #define MAX_HOTKEY_IX 12
 
 
-// Time to spend trying to drain the pipe after termination of a task launched by NSTask+TB's tbLaunchAndWaitUntilDoneWithTerminationTimeout method
-// (Because a child task may not have terminated.)
-#define TASK_PIPE_DRAIN_SECONDS           2
-
-
 // Size of buffer to hold request being received by tunnelblickd.
 // The entire request must be slightly smaller this buffer (see below).
 #define DAEMON_REQUEST_BUFFER_SIZE (128*1024)
@@ -109,6 +104,8 @@
 #define TBD_HELPER_KILL_SECONDS          30   // SIGKILL after this long
 #define TBD_HELPER_POLL_SECONDS           0.1
 
+#define TBD_TASK_PIPE_DRAIN_SECONDS       2
+
 #define TBD_APPLICATIONS_MISSING_SECONDS  10
 
 _Static_assert(TBD_HELPER_KILL_SECONDS > TBD_HELPER_TERMINATE_SECONDS,
@@ -121,7 +118,7 @@ _Static_assert(TBD_CLIENT_REQUEST_SECONDS >= 1 && TBD_CLIENT_WRITE_SECONDS >= 1,
 
 // Longest time one request can hold the single-threaded daemon
 #define TBD_WORST_CASE_REQUEST_SECONDS (TBD_CLIENT_REQUEST_SECONDS + TBD_HELPER_KILL_SECONDS \
-+ TASK_PIPE_DRAIN_SECONDS + TBD_CLIENT_WRITE_SECONDS)
++ TBD_TASK_PIPE_DRAIN_SECONDS + TBD_CLIENT_WRITE_SECONDS)
 
 // Limited because we create a popup button which lists all of them
 #define MAX_NUMBER_OF_TARGET_USERNAMES_FOR_IMPORT_WINDOW 64
