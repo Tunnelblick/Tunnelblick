@@ -109,7 +109,7 @@
 #define TBD_HELPER_KILL_SECONDS          30   // SIGKILL after this long
 #define TBD_HELPER_POLL_SECONDS           0.1
 
-#define TBD_APPLICATIONS_MISSING_SECONDS  2   // currently 20 x 0.1 s in tunnelblickNotInApplications
+#define TBD_APPLICATIONS_MISSING_SECONDS  10
 
 _Static_assert(TBD_HELPER_KILL_SECONDS > TBD_HELPER_TERMINATE_SECONDS,
                "SIGKILL must come after SIGTERM");
