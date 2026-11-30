@@ -1435,7 +1435,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     NSString * userHome = [NSString stringWithCString: pw->pw_dir  encoding: NSUTF8StringEncoding];
     if (  userHome == nil  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret userhome as UTF-8");
-        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: ould not interpret userhome as UTF-8\n", filedesc, asl, log_msg);
+        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret userhome as UTF-8\n", filedesc, asl, log_msg);
         return YES;
     }
 
