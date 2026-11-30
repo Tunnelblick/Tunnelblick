@@ -1191,7 +1191,7 @@ static BOOL get_request(char *       buffer,
     // trailing LF removed. The caller must provide a buffer of at least
     // DAEMON_REQUEST_BUFFER_SIZE bytes.
     //
-    // The maximum accepted request is MAX_DAEMON_REQUEST_SIZE bytes.
+    // The maximum accepted request is MAX_DAEMON_REQUEST_SIZE bytes (including the LF).
 
     const size_t headerLength = strlen(command_header);
     size_t totalBytes = 0;
