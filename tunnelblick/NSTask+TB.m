@@ -411,6 +411,8 @@ return NO;                                                          \
         stderrEOF = NO;
     }
 
+    [self setStandardInput: nil];
+
     if (  error != NULL  ) {
         *error = nil;
     }
