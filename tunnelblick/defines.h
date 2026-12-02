@@ -342,12 +342,16 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 
 #define OPENVPN_OPTIONS_THAT_ARE_UNSAFE @[ \
 @"auth-user-pass-verify", @"client-connect", @"client-crresponse", @"client-disconnect", \
-@"config", @"down", @"ipchange", @"iproute", @"learn-address", \
-@"plugin", @"route-pre-down", @"route-up", @"tls-verify", @"tls-crypt-v2-verify", @"tmp-dir", @"up", @"writepid" \
+@"config", @"down", @"ipchange", @"iproute", @"learn-address", @"log", \
+@"plugin", @"replay-persist", @"route-pre-down", @"route-up", @"status", @"syslog", \
+@"tls-verify", @"tls-crypt-v2-verify", @"tls-export-cert", @"tmp-dir", @"up", @"writepid" \
 ]
 
 //*************************************************************************************************
 // OpenVPN options that can appear in a "safe" configuration. They may not work with Tunnelblick, but they are safe.
+//
+// Note: This list includes auth-user-pass as being "safe". auth-user-pass <file> is caught by a different mechanism.
+
 #define OPENVPN_OPTIONS_THAT_ARE_SAFE @[ \
 @"allow-compression", @"allow-nonadmin", @"allow-pull-fqdn", @"allow-recursive-routing", @"askpass", \
 @"auth-gen-token",@"auth-nocache",@"auth-retry",@"auth-token",@"auth-token-user",@"auth-user-pass-optional", \
@@ -385,7 +389,9 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"keepalive", @"key-direction", @"key-method", @"key", @"key-derivation", \
 @"keying-material-exporter", @"keysize", \
 /* UNSAFE: @"learn-address", */ \
-@"link-mtu", @"lladdr", @"local", @"log-append", @"log", @"lport", \
+@"link-mtu", @"lladdr", @"local", @"log-append", \
+/* UNSAFE" @"log", */ \
+@"lport", \
 @"machine-readable-output", @"management-client-auth", @"management-client-group", \
 @"management-client-pf", @"management-client-user", @"management-client", \
 @"management-external-cert", @"management-external-key", @"management-forget-disconnect", \
@@ -407,7 +413,8 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"push-continuation", @"pull-filter", @"push-peer-info", @"push-remove", @"push-reset", @"push", \
 @"rcvbuf", @"rdns-internal", @"redirect-gateway", @"redirect-private", @"register-dns", \
 @"remap-usr1", @"remote-cert-eku", @"remote-cert-ku", @"remote-cert-tls", @"remote-random-hostname", \
-@"remote-random", @"remote", @"reneg-bytes", @"reneg-pkts", @"reneg-sec", @"replay-persist", \
+@"remote-random", @"remote", @"reneg-bytes", @"reneg-pkts", @"reneg-sec", \
+/* UNSAFE: @"replay-persist", */ \
 @"replay-window", @"resolv-retry", @"rmtun", @"route-delay", @"route-gateway", @"route-ipv6", \
 @"route-ipv6-gateway", @"route-method", @"route-metric", @"route-noexec", @"route-nopull", \
 /* UNSAFE: @"route-pre-down", */ \
@@ -418,12 +425,16 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"show-ciphers", @"show-curves", @"show-digests", @"show-engines", @"show-gateway", @"show-groups", \
 @"show-net-up", @"show-net", @"show-pkcs11-ids", @"show-tls", @"show-valid-subnets", \
 @"single-session", @"sndbuf", @"socket-flags", @"socks-proxy-retry", @"socks-proxy", \
-@"stale-routes-check", @"static-challenge", @"status-version", @"status", @"suppress-timestamps", \
-@"syslog", \
+@"stale-routes-check", @"static-challenge", @"status-version", \
+/* UNSAFE: @"status", */ \
+@"suppress-timestamps", \
+/* UNSAFE: @"syslog", */ \
 @"tap-sleep", @"tcp-nodelay", @"tcp-queue-limit", @"test-crypto", @"tls-auth", @"tls-cert-profile", \
 @"tls-cipher", @"tls-ciphersuites", @"tls-client", @"tls-crypt", @"tls-crypt-v2", \
 /* UNSAFE: @"tls-crypt-v2-verify", */ \
-@"tls-exit", @"tls-export-cert", @"tls-groups", @"tls-remote", \
+@"tls-exit", \
+/* UNSAFE: @"tls-export-cert", */ \
+@"tls-groups", @"tls-remote", \
 @"tls-server", @"tls-timeout", \
 /* UNSAFE: @"tls-verify", */ \
 @"tls-version-max", @"tls-version-min", \
