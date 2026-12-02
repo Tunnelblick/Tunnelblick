@@ -186,7 +186,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 #define TB_LEFT_NAV_ITEMS_DRAG_ID @"net.tunnelblick.tunnelblick.leftnav.drag"
 
 // String containing all whitespace characters in an OpenVPN configuration file
-#define WHITESPACE_CHARACTERS_IN_OPENVPN_CONFIGURATION_FILE @"\t\n\r "
+#define WHITESPACE_CHARACTERS_IN_OPENVPN_CONFIGURATION_FILE @"\v\f\t\n\r "
 
 //*************************************************************************************************
 // Paths:
