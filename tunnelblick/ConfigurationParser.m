@@ -122,41 +122,8 @@
                 return TRUE;
             }
 
-            if (  *ix == line.length - 1  ) {
-                // ch1 is the last character of the line, so it can't be the start
-                // of a comment, so we return with ix pointing to it
-                return TRUE;
-            }
-
-            if (  ! [ch1 isEqualToString: @"/"]  ) {
-                // ch1 is not a "/", so it is not the start of a comment, so return
-                // with ix pointing to it.
-                return TRUE;
-            }
-
-            NSString * ch2 = [line substringWithRange: NSMakeRange( *ix + 1, 1)];
-
-            if (  [ch2 isEqualToString: @"/"]  ) {
-                // "//" ignore it and the rest of the line
-                *ix = line.length;
-                return TRUE;
-            }
-
-            if (  [ch2 isEqualToString: @"*"]  ) {
-                // "/*" ignore it and the rest of the line
-                *ix = line.length;
-                return TRUE;
-            }
-
-            // Have /*, so skip until a */
-
-            NSRange r2 = [line rangeOfString: @"*/" options: 0 range: NSMakeRange(*ix, line.length - *ix)];
-            if (  r2.length == 0  ) {
-                // Error: /* is not terminated. Skip the rest of the line
-                return FALSE;
-            } else {
-                *ix = r2.location + 2;
-            }
+            // Not whitespace or the start of a comment, so it's the start of the next token
+            return TRUE;
         }
 
         return TRUE;
