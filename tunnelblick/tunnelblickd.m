@@ -1961,12 +1961,10 @@ int main(void) {
             int stat_result = stat(TUNNELBLICKD_LOG_PATH_C, &st);
             if (  0 == stat_result  ) {
                 if (  st.st_size > 100000  ) {
-                    // Log file is large; replace any existing old log with it and start anew
+                    // Log file is large; replace any existing old log with it so next run creates a new one
                     rename(TUNNELBLICKD_LOG_PATH_C, TUNNELBLICKD_PREVIOUS_LOG_PATH_C);
-                    asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Rolled the log without starting a new one");
                 }
             }
-            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Nothing to do");
             retval = EXIT_SUCCESS;
             goto done;
         }
