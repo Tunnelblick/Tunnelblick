@@ -3969,38 +3969,60 @@ static int startVPN(NSString * configFile,
 }
 
 //**************************************************************************************************************************
+static BOOL configNameIsAcceptable(NSString *  cfgName,
+                                   NSString ** reasonPtr) {
+
+    // Returns NO and sets *reasonPtr (with a trailing LF) if the name is not acceptable.
+    //
+    // Mirrored by tunnelblickd's configNameIsAcceptable().
+    //
+    // KEEP IN SYNC WITH configNameIsAcceptable() in tunnelblickd.
+
+    NSString * reason = nil;
+
+    if (  cfgName.length == 0  ) {
+        reason = @"Configuration name is empty\n";
+    } else if (  cfgName.length > MAX_LENGTH_OF_DISPLAY_NAME  ) {
+        reason = @"Configuration name is too long\n";
+    } else {
+        for (  NSUInteger i = 0; i < cfgName.length; i++  ) {
+            unichar c = [cfgName characterAtIndex: i];
+            if (   (c < 0x0020)
+                || (c == 0x007F)
+                || (c > 0x00FF)  ) {
+                reason = @"Configuration name contains a prohibited character\n";
+                break;
+            }
+        }
+    }
+
+    if (  ! reason  ) {
+        const char * nameC = cfgName.UTF8String;
+        if (   (nameC == NULL)
+            || [cfgName hasPrefix: @"."]
+            || ([cfgName rangeOfString: @".."].length != 0)
+            || (NULL != strpbrk(nameC, PROHIBITED_DISPLAY_NAME_CHARACTERS_CSTRING))  ) {
+            reason = @"Configuration name contains a prohibited character or sequence\n";
+        }
+    }
+
+    if (  reason  ) {
+        if (  reasonPtr  ) {
+            *reasonPtr = reason;
+        }
+        return NO;
+    }
+
+    return YES;
+}
+
 static void validateConfigName(NSString * name) {
 
-    if (  [name length] == 0  ) {
-        Log(@"Configuration name is empty");
-        exitOpenvpnstart(-1);
-    }
-    if (  [name length] > MAX_LENGTH_OF_DISPLAY_NAME  ) {
-        Log(@"Configuration name is too long");
-        exitOpenvpnstart(-1);
-    }
+    // Exits after logging an error if the name is not acceptable.
 
-    BOOL haveBadChar = FALSE;
-	unsigned i;
-	for (  i=0; i<[name length]; i++  ) {
-		unichar c = [name characterAtIndex: i];
-		if (   (c < 0x0020)
-			|| (c == 0x007F)
-			|| (c == 0x00FF)  ) {
-            haveBadChar = TRUE;
-            break;
-		}
-	}
-
-	const char * nameC          = [name UTF8String];
-	const char   badCharsC[]    = PROHIBITED_DISPLAY_NAME_CHARACTERS_CSTRING;
-
-	if (   haveBadChar
-        || ( [name hasPrefix: @"."] )
-        || ( [name rangeOfString: @".."].length != 0)
-        || ( NULL != strpbrk(nameC, badCharsC) )
-		) {
-        Log(@"Configuration name has one or more prohibited characters or character sequences");
+    NSString * reason = nil;
+    if (  ! configNameIsAcceptable(name, &reason)  ) {
+        Log(@"%@", reason);
         exitOpenvpnstart(-1);
 	}
 }
