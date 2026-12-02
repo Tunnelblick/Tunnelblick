@@ -42,7 +42,6 @@
 -(BOOL) doesNotContainAnyUnsafeOptions;
 
 -(BOOL) containsDnsUpdownForce;
--(BOOL) containsDnsUpdownDisable;
 -(BOOL) containsDnsUpdownCommand;
 
 @end
