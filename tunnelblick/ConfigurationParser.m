@@ -172,7 +172,6 @@
 
         NSUInteger tokenStartIx = *ix;
 
-        BOOL inBackslash   = FALSE;
         BOOL inSingleQuote = FALSE;
         BOOL inDoubleQuote = FALSE;
 
@@ -181,11 +180,6 @@
             NSString * ch = [line substringWithRange: NSMakeRange( *ix , 1)];
 
             *ix += 1;
-
-            if (  inBackslash  ) {
-                inBackslash = FALSE;
-                continue;
-            }
 
             if (  inSingleQuote  ) {
                 if (  [ch isEqualToString: @"'"]) {
@@ -199,12 +193,6 @@
                     inDoubleQuote = FALSE;
                 }
                 continue;
-            }
-
-            if (  [ch isEqualToString: @"\\"]  ) {
-                inBackslash = TRUE;
-                continue;
-
             }
 
             if (  [ch isEqualToString: @"'"]  ) {
