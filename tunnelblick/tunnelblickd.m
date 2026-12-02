@@ -111,6 +111,11 @@ static BOOL restoreRootIdentity(aslclient asl, aslmsg log_msg) {
             ok = NO;
         }
     }
+
+    if (  ! ok  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Could not restore root identity; will exit after this request");
+    }
+
     return ok;
 }
 
@@ -255,21 +260,27 @@ static BOOL becomeTheClient(uid_t       client_euid,
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "becomeTheClient: initgroups('%s', %lu) failed: %m",
                 gUserName.UTF8String, (unsigned long)client_egid);
-        restoreRootIdentity(asl, log_msg);
+        if (  ! restoreRootIdentity(asl, log_msg)  ) {
+            gFatalIdentityError = YES;
+        }
         return FALSE;
     }
 
     if (  setegid(client_egid) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "becomeTheClient: setegid(%lu) failed: %m", (unsigned long)client_egid);
-        restoreRootIdentity(asl, log_msg);
+        if (  ! restoreRootIdentity(asl, log_msg)  ) {
+            gFatalIdentityError = YES;
+        }
         return FALSE;
     }
 
     if (  seteuid(client_euid) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "becomeTheClient: seteuid(%lu) failed: %m", (unsigned long)client_euid);
-        restoreRootIdentity(asl, log_msg);
+        if (  ! restoreRootIdentity(asl, log_msg)  ) {
+            gFatalIdentityError = YES;
+        }
         return FALSE;
     }
 
@@ -278,15 +289,13 @@ static BOOL becomeTheClient(uid_t       client_euid,
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "becomeTheClient: identity check failed; euid = %lu; egid = %lu",
                 (unsigned long)geteuid(), (unsigned long)getegid());
-        restoreRootIdentity(asl, log_msg);
+        if (  ! restoreRootIdentity(asl, log_msg)  ) {
+            gFatalIdentityError = YES;
+        }
         return FALSE;
     }
 
     return TRUE;
-}
-
-static BOOL becomeRoot(aslclient asl, aslmsg log_msg) {
-    return restoreRootIdentity(asl, log_msg);   // logs its own errors
 }
 
 static NSString * TBMessageForLog(int         status,
@@ -441,7 +450,7 @@ static OSStatus runTool(uid_t        client_euid,
 
     // Always go back to root, whatever happened above
     if (  becameTheClient  ) {
-        if (  ! becomeRoot(asl, log_msg)  ) {
+        if (  ! restoreRootIdentity(asl, log_msg)  ) {
             gFatalIdentityError = YES;
             asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Could not restore root identity; will exit after this request");
             appendToString(stdErrStringPtr, @"tunnelblickd: internal error; the daemon will restart\n");
