@@ -940,13 +940,138 @@ static BOOL writeAll(int fd, const void * bytes, size_t length) {
     return YES;
 }
 
+//**************************************************************************************************************************
+static BOOL configNameIsAcceptable(NSString *  cfgName,
+                                   NSString ** reasonPtr) {
+
+    // Returns NO and sets *reasonPtr (with a trailing LF) if the name is not acceptable.
+    //
+    // Mirrors tunnelblick-helper's configNameIsAcceptable() so that nothing is written to disk for a
+    // name the helper would reject afterwards. KEEP IN SYNC WITH validateConfigName().
+
+    NSString * reason = nil;
+
+    if (  cfgName.length == 0  ) {
+        reason = @"Configuration name is empty\n";
+    } else if (  cfgName.length > MAX_LENGTH_OF_DISPLAY_NAME  ) {
+        reason = @"Configuration name is too long\n";
+    } else {
+        for (  NSUInteger i = 0; i < cfgName.length; i++  ) {
+            unichar c = [cfgName characterAtIndex: i];
+            if (   (c < 0x0020)
+                || (c == 0x007F)
+                || (c > 0x00FF)  ) {
+                reason = @"Configuration name contains a prohibited character\n";
+                break;
+            }
+        }
+    }
+
+    if (  ! reason  ) {
+        const char * nameC = cfgName.UTF8String;
+        if (   (nameC == NULL)
+            || [cfgName hasPrefix: @"."]
+            || ([cfgName rangeOfString: @".."].length != 0)
+            || (NULL != strpbrk(nameC, PROHIBITED_DISPLAY_NAME_CHARACTERS_CSTRING))  ) {
+            reason = @"Configuration name contains a prohibited character or sequence\n";
+        }
+    }
+
+    if (  reason  ) {
+        if (  reasonPtr  ) {
+            *reasonPtr = reason;
+        }
+        return NO;
+    }
+
+    return YES;
+}
+
+static BOOL configNameIsAcceptableForMip(NSString *  name,
+                                         NSString ** stdoutStringPtr,
+                                         aslclient   asl,
+                                         aslmsg      log_msg) {
+
+    // Returns NO after logging an error message if the name is not acceptable.
+
+    NSString * reason = nil;
+    if (  ! configNameIsAcceptable(name, &reason)  ) {
+        if (  reason  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "%s", reason.UTF8String);
+            *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: reason];
+        }
+        return NO;
+    }
+
+    return YES;
+}
+
+static BOOL configurationExists(NSString * name,
+                                unsigned   cfgLocCode,
+                                NSString ** stdoutStringPtr,
+                                aslclient   asl,
+                                aslmsg      log_msg) {
+
+    NSString * prefix = nil;
+
+    switch (  cfgLocCode  ) {
+
+        case CFG_LOC_PRIVATE:
+        case CFG_LOC_ALTERNATE:
+            prefix = [L_AS_T_USERS stringByAppendingPathComponent: gUserName];
+            break;
+
+        case CFG_LOC_DEPLOY:
+            prefix = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent: @"Deploy"];
+            break;
+
+        case CFG_LOC_SHARED:
+            prefix = [L_AS_T_SHARED stringByAppendingPathComponent: L_AS_T_USERS];
+            break;
+
+        default:
+            break;
+    }
+
+    if (  ! prefix  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Configuration does not exist: Invalid cfgLocCode");
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Configuration does not exist: Invalid cfgLocCode\n"];
+        return NO;
+    }
+
+    NSString * path = [prefix stringByAppendingPathComponent: name];
+
+    BOOL isDir = NO;
+    if (   [NSFileManager.defaultManager fileExistsAtPath: path
+                                              isDirectory: &isDir]
+        && isDir  ) {
+        return YES;
+    }
+
+    asl_log(asl, log_msg, ASL_LEVEL_ERR, "Configuration does not exist at path '%s'", path.UTF8String);
+    *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Configuration does not exist at path '%s'\n", path.UTF8String];
+    return NO;
+}
+
 static BOOL storeMip(NSString *  cfgName,
+                     unsigned    cfgLocCode,
                      NSString *  password,
                      NSString ** stdoutStringPtr,
                      aslclient   asl,
                      aslmsg      log_msg) {
 
     // Appends to *stdoutStringPtr with error messages, if any
+    //
+    // Validates cfgName BEFORE touching the file system: nothing is created or replaced
+    // unless a configuration with that name exists.
+
+    if (  ! configNameIsAcceptableForMip(cfgName, stdoutStringPtr, asl, log_msg)  ) {
+        return NO;
+    }
+
+    if (  ! configurationExists(cfgName, cfgLocCode, stdoutStringPtr, asl, log_msg)  ) {
+        return NO;
+    }
 
     //
     // Encode the cfgName (which may have path separators in it) to a file name, by changing "/" to "-S"
@@ -1045,6 +1170,37 @@ static BOOL storeMip(NSString *  cfgName,
     return YES;
 }
 
+static BOOL cvt_atou_safe(const char *str,
+                          NSString * description,
+                          unsigned * out,
+                          NSString ** stdoutStringPtr,
+                          aslclient  asl,
+                          aslmsg     log_msg) {
+
+    if (  str == NULL  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Invalid %s value. String pointer is NULL, probably could not covert from UTF-8", description.UTF8String);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Invalid %@ value. String pointer is NULL, probably could not covert from UTF-8", description];
+        return FALSE;  // Error indicator
+    }
+
+    char *endptr;
+    errno = 0;
+    unsigned long val = strtoul(str, &endptr, 10);
+
+    // Check for conversion errors
+    if (   (errno == ERANGE)
+        || (val > UINT_MAX)
+        || (*endptr != '\0')  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Invalid %s value: '%s'", description.UTF8String, str);
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Invalid %@ value: '%s'", description, str];
+        return FALSE;  // Error indicator
+    }
+
+    *out = (unsigned)val;
+    return TRUE;  // Success
+}
+
+
 static NSString * preprocessStartCommandWithPassword(NSString * rawCommand,
                                                      NSArray  * arguments,
                                                      NSString ** stdoutStringPtr,
@@ -1091,7 +1247,14 @@ static NSString * preprocessStartCommandWithPassword(NSString * rawCommand,
     // Store the password in the .mip
     //
 
-    if (  ! storeMip(cfgName, password, stdoutStringPtr, asl, log_msg)  ) {
+    NSString * code = arguments[OPENVPNSTART_ARG_CFG_LOC_CODE_IX];
+    unsigned cfgLocCode = -1;
+    if (  ! cvt_atou_safe(code.UTF8String, @"cfgLocCode", &cfgLocCode, stdoutStringPtr, asl, log_msg)  ) {
+        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Invalid cfgLocCode");
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Invalid cfgLocCode\n"];
+    }
+
+    if (  ! storeMip(cfgName, cfgLocCode, password, stdoutStringPtr, asl, log_msg)  ) {
         // Don't process the "start" command because the password won't match the password in the .mip
         return nil;
     }
