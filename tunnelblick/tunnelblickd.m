@@ -1103,13 +1103,13 @@ static BOOL storeMip(NSString *  cfgName,
     const char * passwordC = [password cStringUsingEncoding: NSASCIIStringEncoding];
     if (  passwordC == NULL  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Management password must be ASCII");
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Password is not ASCII"];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Password is not ASCII\n"];
         return NO;
     }
 
     if (  strlen(passwordC) != LENGTH_OF_MANAGEMENT_PASSWORD  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Management password must be %d bytes long", LENGTH_OF_MANAGEMENT_PASSWORD);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Management password must be %d bytes long", LENGTH_OF_MANAGEMENT_PASSWORD];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Management password must be %d bytes long\n", LENGTH_OF_MANAGEMENT_PASSWORD];
         return NO;
     }
 
@@ -1123,14 +1123,14 @@ static BOOL storeMip(NSString *  cfgName,
     char tmpPathC[PATH_MAX];
     if (  strlcpy(tmpPathC, [tmpTemplate fileSystemRepresentation], sizeof(tmpPathC)) >= sizeof(tmpPathC)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Temporary path too long");
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Unable to create temporary file"];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingString: @"Unable to create temporary file\n"];
         return NO;
     }
 
     int fd = mkstemp(tmpPathC);
     if (  fd == -1  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to create a temporary file for '%s': %m", pathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to create a temporary file for '%s'", pathC];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to create a temporary file for '%s'\n", pathC];
         return NO;
     }
 
@@ -1138,7 +1138,7 @@ static BOOL storeMip(NSString *  cfgName,
 
     if (  ! writeAll(fd, passwordC, len)  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to write to '%s': %m", tmpPathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write to '%s'", pathC];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write to '%s'\n", pathC];
         close(fd);
         unlink(tmpPathC);
         return NO;
@@ -1146,7 +1146,7 @@ static BOOL storeMip(NSString *  cfgName,
 
     if (  fchmod(fd, PERMS_SECURED_ROOT_RO) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to chmod '%s' to %o: %m", tmpPathC, PERMS_SECURED_ROOT_RO);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to chmod '%s' to 0%3o", pathC, PERMS_SECURED_ROOT_RO];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to chmod '%s' to 0%3o\n", pathC, PERMS_SECURED_ROOT_RO];
         close(fd);
         unlink(tmpPathC);
         return NO;
@@ -1154,7 +1154,7 @@ static BOOL storeMip(NSString *  cfgName,
 
     if (  fsync(fd) != 0  ) {      // make sure the data is on disk before it replaces the old file
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to fsync '%s': %m", tmpPathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write '%s'", pathC];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to write '%s'\n", pathC];
         close(fd);
         unlink(tmpPathC);
         return NO;
@@ -1162,14 +1162,14 @@ static BOOL storeMip(NSString *  cfgName,
 
     if (  close(fd) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to close '%s': %m", tmpPathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to close '%s'", pathC];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to close '%s'\n", pathC];
         unlink(tmpPathC);
         return NO;
     }
 
     if (  rename(tmpPathC, pathC) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR, "Unable to rename '%s' to '%s': %m", tmpPathC, pathC);
-        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to replace '%s'", pathC];
+        *stdoutStringPtr = [*stdoutStringPtr stringByAppendingFormat: @"Unable to replace '%s'\n", pathC];
         unlink(tmpPathC);
         return NO;
     }
