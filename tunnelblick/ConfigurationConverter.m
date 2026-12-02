@@ -1696,6 +1696,18 @@ TBSYNTHESIZE_OBJECT_GET(retain, NSString *, nameForErrorMessages)
                         return CommandOptionsYes;
                     }
                 }
+
+                if (  [option isEqualToString: @"auth-user_pass"]  ) {
+                    ConfigurationToken * nextToken = [tokens objectAtIndex: tokenIx];
+                    if (   nextToken.isLinefeed
+                        || [nextToken.stringValue isEqualToString: @"username-only"]  ) {
+                        continue;
+                    }
+
+                    NSLog(@"Option '%@ %@' can read root-readable-only data; found in %@", option, nextToken.stringValue, path);
+                    [self releaseTokens];
+                    return CommandOptionsYes;
+                }
 			}
 			
             // Skip to end of line

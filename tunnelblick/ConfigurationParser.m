@@ -260,6 +260,10 @@
         return NO;
     }
 
+    if (  [self containsAuthUserPassFile]  ) {
+        return NO;
+    }
+
     return YES;
 }
 
@@ -290,6 +294,24 @@
     }
     return FALSE;
 }
+
+-(BOOL) containsAuthUserPassFile {
+
+    NSArray * entries = [self entriesWithOptionName: @"auth-user-pass"];
+    NSEnumerator * e = entries.objectEnumerator;
+    NSArray * entry;
+    while (  (entry = [e nextObject])  ) {
+        if (  entry.count > 1  ) {
+            if (  [entry[1] isEqualTo: @"username-only"]  ) {
+                continue;
+            }
+            // Have auth-user-pass <file>
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 
 -(NSArray *) entries {
 
