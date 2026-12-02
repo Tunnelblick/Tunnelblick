@@ -92,7 +92,9 @@
         }
     }
 
-    [parser setLines: [NSArray arrayWithArray: result]];
+    [parser setLines: [NSArray arrayWithArray: (  result
+                                                ? result
+                                                : @[]) ]];
 
     return parser;
 }
