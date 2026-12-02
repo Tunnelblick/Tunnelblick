@@ -69,10 +69,12 @@
 #define MAX_REQUEST_BYTES_TO_LOG (  strlen(TUNNELBLICKD_OPENVPNSTART_HEADER_C) + MAX_COMMAND_BYTES_TO_LOG  )
 
 
-static gid_t gRootGroups[NGROUPS_MAX];
-static int   gRootGroupCount = -1;     // -1 = not saved yet
-static BOOL  gFatalIdentityError = NO; // set when we could not get back to root
-static BOOL  gResponseStarted = NO;    // reset for each request
+static gid_t      gRootGroups[NGROUPS_MAX]; // used to restore groups for root setting them for client
+static int        gRootGroupCount = -1;     // -1 = not saved yet
+static BOOL       gFatalIdentityError = NO; // set when we could not get back to root
+static BOOL       gResponseStarted = NO;    // reset for each request
+static NSString * gUserName = nil;          // short username of client
+static NSString * gUserHome = nil;          // path of client's home directory
 
 static BOOL saveRootGroups(aslclient asl, aslmsg log_msg) {
 
@@ -233,7 +235,6 @@ static NSDictionary * getSafeEnvironment(NSString * userName,
 
 static BOOL becomeTheClient(uid_t       client_euid,
                             gid_t       client_egid,
-                            NSString *  userName,
                             aslclient   asl,
                             aslmsg      log_msg) {
 
@@ -250,15 +251,10 @@ static BOOL becomeTheClient(uid_t       client_euid,
         return FALSE;
     }
 
-    if (  userName.length == 0  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "becomeTheClient: no username");
-        return FALSE;
-    }
-
-    if (  initgroups(userName.UTF8String, (int)client_egid) != 0  ) {
+    if (  initgroups(gUserName.UTF8String, (int)client_egid) != 0  ) {
         asl_log(asl, log_msg, ASL_LEVEL_ERR,
                 "becomeTheClient: initgroups('%s', %lu) failed: %m",
-                userName.UTF8String, (unsigned long)client_egid);
+                gUserName.UTF8String, (unsigned long)client_egid);
         restoreRootIdentity(asl, log_msg);
         return FALSE;
     }
@@ -413,7 +409,7 @@ static OSStatus runTool(uid_t        client_euid,
 
     if (   (client_euid != 0)
         || (client_egid != 0)  ) {
-        if (  ! becomeTheClient(client_euid, client_egid, userName, asl, log_msg)  ) {
+        if (  ! becomeTheClient(client_euid, client_egid, asl, log_msg)  ) {
             asl_log(asl, log_msg, ASL_LEVEL_ERR,
                     "Could not become client %lu:%lu; uid = %lu; euid = %lu; gid = %lu; egid = %lu",
                     (unsigned long)client_euid, (unsigned long)client_egid,
@@ -1422,28 +1418,6 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     // Process the command by calling tunnelblick-helper and sending its status and output to the client
     //
 
-    // Get the client's username from the client's euid
-    errno = 0;
-    struct passwd *pw = getpwuid(client_euid);
-    if (  pw == NULL  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error might be %m",
-                (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
-        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: unknown user\n", filedesc, asl, log_msg);
-        return YES;
-    }
-    NSString * userName = [NSString stringWithCString: pw->pw_name encoding: NSUTF8StringEncoding];
-    if (  userName == nil  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret username as UTF-8");
-        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret username as UTF-8\n", filedesc, asl, log_msg);
-        return YES;
-    }
-    NSString * userHome = [NSString stringWithCString: pw->pw_dir  encoding: NSUTF8StringEncoding];
-    if (  userHome == nil  ) {
-        asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret userhome as UTF-8");
-        sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret userhome as UTF-8\n", filedesc, asl, log_msg);
-        return YES;
-    }
-
     // Set up to have tunnelblick-helper to do the work
     NSString * tunnelblickHelperPath;
     NSString * bundlePath = [[NSBundle mainBundle] bundlePath];
@@ -1462,7 +1436,7 @@ static BOOL processCommandWithTunnelblickHelperAndSendResponse(NSString * comman
     NSString * stdoutString = @"";
     NSString * stderrString = @"";
 
-    int status = runTool(client_euid, client_egid, userName, userHome, tunnelblickHelperPath, arguments, &stdoutString, &stderrString, asl, log_msg);
+    int status = runTool(client_euid, client_egid, gUserName, gUserHome, tunnelblickHelperPath, arguments, &stdoutString, &stderrString, asl, log_msg);
 
     if (  status != 0  ) {
         // Log the status from executing the command
@@ -1859,6 +1833,30 @@ int main(void) {
             //            asl_log(asl, log_msg, ASL_LEVEL_DEBUG, "Peer euid = %lu; egid = %lu; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu",
             //                    (unsigned long)client_euid, (unsigned long)client_egid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
             ;
+        }
+
+        // Get the client's username from the client's euid
+        errno = 0;
+        struct passwd *pw = getpwuid(client_euid);
+        if (  pw == NULL  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "getpwuid(%lu) failed; our uid = %lu; our euid = %lu; our gid = %lu; our egid = %lu; error might be %m",
+                    (unsigned long)client_euid, (unsigned long)getuid(), (unsigned long)geteuid(), (unsigned long)getgid(), (unsigned long)getegid());
+            sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: unknown user\n", filedesc, asl, log_msg);
+            goto done;
+        }
+
+        gUserName = [NSString stringWithCString: pw->pw_name encoding: NSUTF8StringEncoding];
+        if (  gUserName.length == 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret client user name as UTF-8");
+            sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret username as UTF-8\n", filedesc, asl, log_msg);
+            goto done;
+        }
+
+        gUserHome = [NSString stringWithCString: pw->pw_dir  encoding: NSUTF8StringEncoding];
+        if (  gUserHome.length == 0  ) {
+            asl_log(asl, log_msg, ASL_LEVEL_ERR, "Could not interpret client user home directory as UTF-8");
+            sendResponseToRequest(OPENVPNSTART_TUNNELBLICKD_ERROR, @"", @"tunnelblickd: could not interpret userhome as UTF-8\n", filedesc, asl, log_msg);
+            goto done;
         }
 
         // The idle kevent timeout does not apply to this accepted socket.
