@@ -454,7 +454,6 @@ static OSStatus runTool(uid_t        client_euid,
             gFatalIdentityError = YES;
             asl_log(asl, log_msg, ASL_LEVEL_ALERT, "Could not restore root identity; will exit after this request");
             appendToString(stdErrStringPtr, @"tunnelblickd: internal error; the daemon will restart\n");
-            // Keep `status` as the tool reported it. The command ran, so don't report it as failed.
         }
     }
     OSStatus status = OPENVPNSTART_TUNNELBLICKD_ERROR;
@@ -1771,6 +1770,8 @@ int main(void) {
         //      (C) Delete everything in /Library/Application Support/Tunnelblick/expect-disconnect/
         //
         //      (D) Delete /Library/Application Support/Tunnelblick/shutting-down-computer.txt if it exists
+        //
+        // NOTE: If the daemon dies mid-restore, retries will not occur until the next reboot
 
         restoreSecondary(asl, log_msg);
 
