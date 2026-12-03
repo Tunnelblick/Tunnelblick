@@ -3887,20 +3887,22 @@ done:
                                              toDisplayName: (NSString *) targetDisplayName
                                                moveNotCopy: (BOOL)       moveNotCopy {
 
-    if (  moveNotCopy  ) {
-        if (  ! [gTbDefaults movePreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
-            TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
-                              NSLocalizedString(@"Warning: One or more settings could not be moved. See the Console Log for details.", @"Window text"));
-        }
+    if (  ! [sourceDisplayName isEqualToString: targetDisplayName]  ) {
+        if (  moveNotCopy  ) {
+            if (  ! [gTbDefaults movePreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
+                TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                                  NSLocalizedString(@"Warning: One or more settings could not be moved. See the Console Log for details.", @"Window text"));
+            }
 
-        moveCredentials(sourceDisplayName, targetDisplayName);
-    } else {
-        if (  ! [gTbDefaults copyPreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
-            TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
-                              NSLocalizedString(@"Warning: One or more settings could not be copied. See the Console Log for details.", @"Window text"));
-        }
+            moveCredentials(sourceDisplayName, targetDisplayName);
+        } else {
+            if (  ! [gTbDefaults copyPreferencesFrom: sourceDisplayName to: targetDisplayName]  ) {
+                TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                                  NSLocalizedString(@"Warning: One or more settings could not be copied. See the Console Log for details.", @"Window text"));
+            }
 
-        copyCredentials(sourceDisplayName, targetDisplayName);
+            copyCredentials(sourceDisplayName, targetDisplayName);
+        }
     }
 }
 
