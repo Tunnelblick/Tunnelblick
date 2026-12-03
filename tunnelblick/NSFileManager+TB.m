@@ -307,17 +307,24 @@ void appendLog(NSString * errMsg);
     if (  (written < 0)  ) {
         Log(@"Error returned from write: '%s'; expected to write %lu bytes but wrote %ld bytes; stack trace: %@",
             destinationC, length, written, NSThread.callStackSymbols);
+        if (  close(filedes) != 0  ) {
+            Log(@"Error returned from close: '%s'; Error was %d (%s)",
+                destinationC, errno, strerror(errno));
+        }
         return NO;
     }
     if (  (NSUInteger)written != length  ) {
         Log(@"Error returned from write: '%s'; expected to write %ld bytes but wrote %ld bytes; stack trace: %@",
             destinationC, length, written, NSThread.callStackSymbols);
+        if (  close(filedes) != 0  ) {
+            Log(@"Error returned from close: '%s'; Error was %d (%s)",
+                destinationC, errno, strerror(errno));
+        }
         return NO;
     }
 
 
-    int status = close(filedes);
-    if (  status != 0  ) {
+    if (  close(filedes) != 0  ) {
         Log(@"Error returned from close: '%s'; Error was %d (%s); stack trace: %@",
             destinationC, errno, strerror(errno), NSThread.callStackSymbols);
         return NO;
@@ -336,23 +343,20 @@ void appendLog(NSString * errMsg);
                               ? 0
                               : ADMIN_GROUP_ID);
 
-    status = lchown(destinationC, 0, intermediate_gid);
-    if (  status != 0  ) {
+    if (  lchown(destinationC, 0, intermediate_gid) != 0  ) {
         Log(@"Error %d (%s) returned from lchown('%s', 0, %d); stack trace: %@",
             errno, strerror(errno), destinationC, intermediate_gid, NSThread.callStackSymbols);
         return NO;
     }
 
-    status = lchmod(destinationC, permissions);
-    if (  status != 0  ) {
+    if (  lchmod(destinationC, permissions) != 0  ) {
         Log(@"Error %d (%s) returned from lchmod('%s',0%3o); stack trace: %@",
             errno, strerror(errno), destinationC, permissions, NSThread.callStackSymbols);
         return NO;
     }
 
     if (  0 != intermediate_gid  ) {
-        status = lchown(destinationC, 0, 0);
-        if (  status != 0  ) {
+        if (  lchown(destinationC, 0, 0) != 0  ) {
             Log(@"Error %d (%s) returned from lchown('%s', 0, 0); stack trace: %@",
                 errno, strerror(errno), destinationC, NSThread.callStackSymbols);
             return NO;
