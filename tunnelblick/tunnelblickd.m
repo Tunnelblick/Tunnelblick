@@ -1958,7 +1958,7 @@ int main(void) {
             asl_close(asl);
             asl = NULL;
             struct stat st;
-            int stat_result = stat(TUNNELBLICKD_LOG_PATH_C, &st);
+            int stat_result = lstat(TUNNELBLICKD_LOG_PATH_C, &st);
             if (  0 == stat_result  ) {
                 if (  st.st_size > 100000  ) {
                     // Log file is large; replace any existing old log with it so next run creates a new one

@@ -213,7 +213,7 @@ void deleteFlagFile(NSString * path) {
     
 	const char * fsrPath = [path fileSystemRepresentation];
     struct stat sb;
-	if (  0 == stat(fsrPath, &sb)  ) {
+	if (  0 == lstat(fsrPath, &sb)  ) {
         if (  (sb.st_mode & S_IFMT) == S_IFREG  ) {
             if (  0 != unlink(fsrPath)  ) {
                 appendLog([NSString stringWithFormat: @"Unable to delete %@", path]);
@@ -222,7 +222,7 @@ void deleteFlagFile(NSString * path) {
             appendLog([NSString stringWithFormat: @"%@ is not a regular file; st_mode = 0%lo", path, (unsigned long) sb.st_mode]);
         }
     } else {
-        appendLog([NSString stringWithFormat: @"stat of %@ failed\nError was '%s'", path, strerror(errno)]);
+        appendLog([NSString stringWithFormat: @"lstat of %@ failed\nError was '%s'", path, strerror(errno)]);
     }
 }
 

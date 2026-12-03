@@ -541,8 +541,8 @@ void appendLog(NSString * errMsg);
 
         // If directory, set ownership of all descendants
         struct stat statbuf;
-        if (  stat(path.fileSystemRepresentation, &statbuf) != 0  ) {
-            appendLog([NSString stringWithFormat: @"stat('%@') failed with error %d (%s)",
+        if (  lstat(path.fileSystemRepresentation, &statbuf) != 0  ) {
+            appendLog([NSString stringWithFormat: @"lstat('%@') failed with error %d (%s)",
                        path, errno, strerror(errno)]);
             return NO;
         }
