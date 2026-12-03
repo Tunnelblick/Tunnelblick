@@ -289,7 +289,7 @@ void appendLog(NSString * errMsg);
 
     // Write out the data
 
-    int filedes = open(destinationC, O_WRONLY | O_CREAT | O_NOFOLLOW, 0700 );
+    int filedes = open(destinationC, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0700 );
     if (  filedes == -1  ) {
         [data release]; data = nil;
         Log(@"Error returned from open: '%s'; Error was %d (%s); stack trace: %@",
