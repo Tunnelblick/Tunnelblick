@@ -724,11 +724,11 @@ static BOOL firstTimeShowingWindow = TRUE;
                                     max: MAX_SET_DNS_WINS_INDEX];
 
     // If the OpenVPN configuration includes dns-updown force, set Set DNS/WINS to "Set nameserver (OpenVPN)" unless it is set to "Do not set nameserver"
-    ConfigurationParser * parser = [ConfigurationParser parsedConfigurationForConnection: connection];
-    if (   parser.containsDnsUpdownForce
-        && ( ! parser.containsDnsUpdownCommand)  ) {
-        if (   (ix != USEDNS_DO_NOT_SET_NAMESERVER)
-            && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
+    if (   (ix != USEDNS_DO_NOT_SET_NAMESERVER)
+        && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
+        ConfigurationParser * parser = [ConfigurationParser parsedConfigurationForConnection: connection];
+        if (   parser.containsDnsUpdownForce
+            && ( ! parser.containsDnsUpdownCommand)  ) {
             ix = USEDNS_SET_NAMESERVER_OPENVPN;
             NSLog(@"Set DNS/WINS to 'Set nameserver (OpenVPN)' because dns-updown force appears in the OpenVPN configuration file");
             [gTbDefaults setObject: @USEDNS_SET_NAMESERVER_OPENVPN forKey: key];
