@@ -1590,9 +1590,6 @@
 "The passphrase was not accepted." = "Frāzveida parole nav derīga.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Nav veikta privāto iestatījumu saglabāšana, līdz ar to nav iespējams atjaunot iestatījumus no drošas (ēnas) kopijas.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Parauga konfigurācijas mape tika izveidota uz darbvirsmas, kā arī OpenVPN konfigurācijas datne tika atvērta TextEdit aplikācijā, lai jūs to varētu pielāgot savam VPN.\n\nPēc jūsu veikto izmaiņu saglabāšanas OpenVPN konfigurācijas datnē, lūdzu:\n\n1. Pārnesiet vai kopējiet visas ar konfigurāciju saistītās atslēgas vai sertifikātu datnes darbvirsmas mapē 'Tunnelblick VPN parauga konfigurācija'.\n\n(Šī mape tika atvērta Finder aplikācijas logā, lai jūs varētu ievilkt tajā datnes.)\n\n2. Pārdēvējiet konfigurācijas datni pēc savas izvēles (nemainot datnes paplašinājumu) - tas būs nosaukums, ko Tunnelblick izmantos konfigurācijas nosaukumu.\n\n3. Lai instalētu konfigurāciju, velciet konfigurācijas datni virs Tunnelblick ikonas izvēlnes joslā vai virs konfigurāciju saraksta VPN iestatījumu loga 'Konfigurācijas' cilnē un atlaidiet.";
 
 /* Window text */
@@ -1919,9 +1916,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Brīdinājums: Vienu vai vairākus iestatījumus neizdevās nokopēt. Vairāk informācijas notikumu žurnālā.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Brīdinājums: Vienu vai vairākus iestatījumus neizdevās dubultot. Vairāk informācijas notikumu žurnālā.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Brīdinājums: Uzskaitītās konfigurācijas nav pieslēgušās, lai gan tām paredzēts pieslēgties, kad dators tiek ieslēgts:\n\n%@\n";
 
@@ -2098,9 +2092,6 @@
 
 /* HTML info for the 'Do not warn about this again' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will not show this warning again.</p>\n<p><strong>When not checked</strong>, Tunnelblick will show this warning again.</p>\n" = "<p><strong>Kad atzīmēts</strong>, Tunnelblick turpmāk nerādīts šo brīdinājumu.</p>\n<p><strong>Kad nav atzīmēts</strong>, Tunnelblick turpinās rādīt šo brīdinājumu.</p>";
-
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Kad atzīmēta</strong>, Tunnelblick monitorēs un reaģēs uz izmaiņām tīkla iestatījumos (piemēram, DHCP atjaunošanās vai Interneta savienojuma izmaiņu gadījumos) ar mērķi nodrošināt savienojumu ar VPN. Tunnelblick noklusējuma darbības tīkla iestatījumu izmaiņu gadījumos parasti strādā stabili, tomēr VPN papildus iestatījumu loga cilnē 'Kamēr ir savienots' ir iespējams norādīt citas darbības.</p>\n<p><strong>Kad neatzīmēta</strong>, Tunnelblick ignorēs tīkla izmaiņas.</p>\n<p><strong>Šī izvēles rūtiņa ir atslēgta</strong>, kad 'DNS/WINS' iestatījumam nav izvēlēts 'Iestatīt DNS serveri' vai 'Iestatīt DNS serveri (3.1)'.</p>";
 
 /* HTML info for the 'Disconnect when user switches out' checkbox. */
 "<p><strong>When checked</strong>, the VPN will be disconnected when switching to another user.</p>\n<p><strong>When not checked</strong>, the VPN will not be disconnected when switching to another user.</p>" = "<p><strong>Kad atzīmēta</strong>, VPN savienojums tiks pārtraukts, kad notiek pārslēgšanās uz citu lietotāja kontu.</p>\n<p><strong>Kad neatzīmēta</strong>, VPN savienojums netiks pārtraukts, pārslēdzoties uz citu lietotāja kontu.</p>";

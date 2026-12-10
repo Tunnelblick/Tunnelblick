@@ -44,6 +44,9 @@
 "All Users" = "جميع المستخدمين";
 
 /* Button */
+"Always Allow" = "السماح دائماً";
+
+/* Button */
 "Always load Tap driver" = "حمل مشغل Tap دائماً";
 
 /* Button */
@@ -1035,6 +1038,9 @@
 /* Window text */
 "A configuration which requires a passphrase (private key) or a username and password cannot connect when the computer starts." = "الاعدادات التي تتطلب كلمة مرور(مفتاح خاص) او اسم المستخدم و كلمة مروره لا يمكن ان تتصل لدي تشغيل الحاسب.";
 
+/* Window text. */
+"A folder name cannot end in '.tblk'" = "لا يمكن أن ينتهي اسم المجلد بـ '.tblk'";
+
 /* Window text */
 "A passphrase is required to connect to\n  %@%@" = "ادخال عبارة المرور مطلوب للإتصال ب\n  %1$@%2$@";
 
@@ -1099,6 +1105,9 @@
 "An error occurred trying to get information about updates.\n\n%@For more information, see the log at\n\n%@" = "حدث خطأ أثناء محاولة الحصول على معلومات حول التحديثات.\n\n%1$@لمزيد من المعلومات، راجع السجل في\n\n%2$@";
 
 /* Window text */
+"An error occurred while trying to install or replace one or more configurations." = "حدث خطأ أثناء محاولة تثبيت أو استبدال إعداد واحد أو أكثر.";
+
+/* Window text */
 "An error occurred while trying to launch Tunnelblick." = "حدث خطأ أثناء محاولة تشغيل Tunnelblick.";
 
 /* Window text */
@@ -1127,6 +1136,9 @@
 
 /* Window text; the %@ will be replaced by the name of a configuration. */
 "An update to the %@ VPN configuration is available.\n\nDo you wish to update the configuration?\n\n" = "يتوفر تحديث %@ لاعدادات الVPN.\nهل تريد تحديث الاعدادات؟";
+
+/* Window text */
+"Are you sure you wish to connect this configuration, which includes programs which can TAKE COMPLETE CONTROL OF YOUR COMPUTER?\n\n" = "هل أنت متأكد من رغبتك في ربط هذا الإعداد، الذي يتضمن برامج يمكنها السيطرة سيطرةً كاملةً على حاسوبك؟\n\n";
 
 /* Window text */
 "Are you sure you wish to delete the credentials (private key and/or username and password) for %ld configurations that are stored in the Keychain?" = "هل أنت متأكد أنك تريد حذف الوثائق الثبوتية (المفتاح الخاص و/أو اسم المستخدم وكلمة المرور) لاعدادات الاتصال %ld المحفوظة في سلسلة المفاتيح Keychain؟";
@@ -1258,10 +1270,19 @@
 "Do you wish to delete the %@ credentials?" = "هل ترغب بحذف الوثائق الثبوتية لـ %@؟";
 
 /* Window text */
+"Do you wish to install or replace %lu configurations?" = "هل ترغب في تثبيت أو استبدال %lu من التكوينات؟";
+
+/* Window text */
+"Do you wish to install or replace one configuration?" = "هل ترغب في تثبيت أو استبدال إعداد واحد؟";
+
+/* Window text */
 "Do you wish to install the '%@' configuration so that all users can use it, or so that only you can use it?\n\n" = "هل ترغب في تثبيت '%@' لجميع مستخدمين الجهاز، أو للمستخدم الحالي فقط؟\n\n";
 
 /* Window text */
 "Do you wish to reinstall '%@' version %@?" = "هل ترغب في إعادة ثتبيت '%1$@' ،الإصدار %2$@؟";
+
+/* Window text */
+"Do you wish to remove one or more configurations or folders?\n\nRemoval is permanent and cannot be undone.\n\nSettings for removed configurations will also be removed permanently." = "هل ترغب في إزالة إعداد واحد أو أكثر، أو إزالة مجلد واحد أو أكثر؟\n\nتُعد عملية الإزالة نهائية ولا يمكن التراجع عنها.\n\nكما ستتم إزالة إعدادات العناصر المحذوفة بشكل نهائي أيضاً.";
 
 /* Window text */
 "Do you wish to replace '%@' version %@ with version %@?" = "هل ترغب في تغيير '%1$@' النسخة %2$@ بالنسخة %3$@؟";
@@ -1666,9 +1687,6 @@
 "The passphrase was not accepted." = "لم يتم قبول عبارة المرور.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "اعدادات الاتصال الخصوصية لم تكن مؤمنة منذ البدء، لذا لا يمكن العودة لنسخة مؤمنة سابقة.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "تم انشاء فهرس على سطح المكتب يحوي مثال مبدئي لاعدادات اتصال، وتم تحميل ملف اعدادات OpenVPN في المحرر TextEdit حتى تتمكن من تغييره بما يناسب اعدادات VPN الخاصة بك.\n\nعند الانتهاء من تعديل ملف اعدادات VPN وحفظه، الرجاء عمل الآتي:\n\n١. قم بنقل أو نسخ جميع مفاتيح (key) أو ملفات التعريف الشخصي (شهادات) المرتبطة باعدادات الاتصال الى فهرس مثال اعدادات الاتصال على سطح المكتب. ‘Sample Tunnelblick VPN Configuration'\n\n(لقد تم فتح الفهرس المعني في ‘Finder‘ لتسهيل جر و نقل الملفات اليه.)\n\n٢. عدل اسم ملف اعدادات الاتصال الى اسم يناسبك (مع مراعاة عدم تعديل امتداد الملف). الاسم الجديد سيستخدم في برنامج تُنلـبليك للاشارة الى اعدادات الاتصال.\n\n٣. لتثبيت اعدادات الاتصال الجديدة، قم بجر ملف اعدادات الاتصال الى ايقونة تُنلـبليك في شريط القوائم، أو بجر ملف اعدادات الاتصال الى صفحة ‘اعدادات الاتصال‘ في في نافذة ‘تفاصيل VPN‘.";
 
 /* Window text */
@@ -1715,6 +1733,12 @@
 
 /* Window text. The first '%@' will be replaced by the name of a configuration. The second '%@' will be replaced by a list of names of OpenVPN options and when each was deprecated and removed. */
 "This VPN cannot be connected.\n\nThe OpenVPN configuration file for '%@' contains these OpenVPN options:\n\n%@\nNone of the versions of OpenVPN included in this version of Tunnelblick include the option(s).\n\nYou should update the configuration so it can be used with modern versions of OpenVPN." = "هذه الشبكة الخاصة غير قادرة على الإتصال.\n\nملف إعدادات OpenVPN لهذه الشبكة '%1$@' يحتوي على الإعدادات التالية:\n%2$@\nهذا الإصدار من Tunnelblick لا يدعم الإعدادات المتضمنه في ملف الـOpenVPN.\nيرجى، تحديث إعدادات الـOpenVPN حتى تتمكن من إستخدامه مع الإصدارات الحديثة لـOpenVPN.";
+
+/* Window text */
+"This VPN configuration includes one or more programs which will run as root when you connect to a VPN. The program(s) are part of the configuration and are not part of the Tunnelblick application.\n\nThey are able to TAKE COMPLETE CONTROL OF YOUR COMPUTER.\n\nYOU SHOULD NOT CONNECT THIS CONFIGURATION UNLESS YOU TRUST IT'S AUTHOR.\n\nDo you trust the author of the configuration and wish to allow the program(s) to run?\n\n" = "يتضمن إعداد الشبكة الافتراضية الخاصة (VPN) هذا برنامجاً واحداً أو أكثر، والتي ستعمل بصلاحيات root عند اتصالك بالشبكة. تُعد هذه البرامج جزءاً من الإعداد نفسه، وليست جزءاً من تطبيق \"Tunnelblick\".\n\nبإمكان هذه البرامج السيطرة سيطرةً كاملةً على جهاز الكمبيوتر الخاص بك.\n\nلا ينبغي لك استخدام هذا الإعداد للاتصال إلا إذا كنت تثق في مؤلفه.\n\nهل تثق في مؤلف هذا الإعداد وترغب في السماح بتشغيل هذه البرامج؟\n\n";
+
+/* Window text */
+"This VPN configuration includes one or more programs which will run as you when you connect to a VPN. The program(s) are part of the configuration and are not part of the Tunnelblick application.\n\nYou should connect this configuration only if you trust it's author.\n\nDo you trust the author of the configuration and wish to allow the program(s) to run?\n\n" = "يتضمن إعداد الشبكة الافتراضية الخاصة (VPN) هذا برنامجاً واحداً أو أكثر، والتي ستعمل بصفتك (أي باستخدام صلاحيات المستخدم الخاص بك) عند الاتصال بالشبكة. تُعد هذه البرامج جزءاً من الإعداد نفسه، وليست جزءاً من تطبيق \"Tunnelblick\".\n\nينبغي ألا تقوم بالاتصال باستخدام هذا الإعداد إلا إذا كنت تثق في مؤلفه.\n\nهل تثق في مؤلف هذا الإعداد وترغب في السماح بتشغيل هذه البرامج؟\n\n";
 
 /* Window text */
 "This VPN requires you to respond to a question but has not provided the question." = "هذه الشبكة الخاصة تتطلب الإجابه على سؤال، ولكن لم تتم الإجابه عليه.";
@@ -1805,6 +1829,9 @@
 
 /* Window text */
 "Tunnelblick failed to repair problems with preferences for '%@'. Details are in the Console Log" = "تعذر اصلاح خطأ في الخيارات لـ ‘%@‘. راجع السجل للتفاصيل";
+
+/* Window text */
+"Tunnelblick failed to store a management password for '%@'." = "فشل Tunnelblick في تخزين كلمة مرور الإدارة الخاصة بـ '%@'.";
 
 /* Window text */
 "Tunnelblick has been secured." = "Tunnelblick آمن";
@@ -1954,10 +1981,16 @@
 "Unable to load contents of %@ as UTF-8" = "يستحيل تحميل محتويات %@ على شكل UTF-8";
 
 /* Window text */
+"Unable to make the '%@' configuration shared. See the console log for details." = "تعذّر جعل الإعداد '%@' مشتركاً. راجع سجل وحدة التحكم (console log) لمعرفة التفاصيل.";
+
+/* Window text */
 "Unable to parse configuration file as UTF-8" = "يستحيل تحليل ملف إعدادات على شكل UTF-8";
 
 /* Window text */
 "Unable to replace the '%@' configuration\n" = "غير قادر على استبدال %@ الاعدادات";
+
+/* Window text */
+"Unable to restore permissions on configuration file after modification" = "تعذَّر استعادة الأذونات الخاصة بملف التكوين بعد تعديله";
 
 /* Window text */
 "Unable to secure %@ because it is owned by %@" = "غير قادر على حماية %1$@ لانها مملوكة بواسطة %2$@";
@@ -2012,9 +2045,6 @@
 
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "تحذير: تعذر نسخ بعض الاختيارات. راجع السجل للتفاصيل.";
-
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "تحذير: تعذر نسخ بعض الاختيارات. راجع السجل للتفاصيل.";
 
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "تحذير: الإعدادات التالية، التي يجب أن تتصل عند بدء تشغيل الكمبيوتر ، غير متصلة: \n\n%@\n";
@@ -2210,10 +2240,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick %1$@ متوفر الآن – لديك %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>عند التفعيل</strong>, سيتم تعطيل بروتوكول IPv6 الا اذا امكن الوصول ل OpenVPN عن طريق عنوان IPv6. </p>\n\n<p> يفضل تعطيل بروتوكول IPv6 لان كثير من اعدادات ال VPN لا تحمي من تسريب المعلومات الناتج من استخدام ال IPv6. معظم استخدام الانترنت سيعمل بشكل طبيعي من غير IPv6. </p>\n\n<p><strong>عند عدم التفعيل</strong>. لن يتم تعطيل بروتوكول IPv6.</p>\n<p><strong>غير قابل للتفعيل</strong> عند استخدام اتصال 'tap' ، لانه لا يمكن فرض تنفيذه علي اتصال 'tap'. </p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>عند التفعيل</strong>, سيتم تفعيل بروتوكول IPv6. </p>\n<p><strong>عند عدم التفعيل</strong>. لن يتم تفعيل بروتوكول IPv6.</p>\n<p> يفضل تعطيل بروتوكول IPv6 لان كثير من اعدادات ال VPN لا تحمي من تسريب المعلومات الناتج من استخدام ال IPv6. معظم استخدام الانترنت سيعمل بشكل طبيعي من غير IPv6. </p>\n<p><strong>غير قابل للتفعيل</strong> عند استخدام اعدادات 'tun'. </p>";
 
@@ -2250,9 +2276,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>عند تحديده</strong>، سيتطلب Tunnelblick إذنًا من مسؤول الكمبيوتر لتحديث Tunnelblick.</p><p><strong>عند عدم تحديده</strong>، سيُسمح للمستخدم العادي بتحديث Tunnelblick.</p><p><strong>ملاحظة: يلزم الحصول على إذن من مسؤول الكمبيوتر لتغيير هذا الإعداد.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<P> على <strong> عندما فحص </ قوي>، Tunnelblick سوف يراقب عن والاستجابة للتغيرات في إعدادات الشبكة (على سبيل المثال، والتغيرات الناجمة عن تجديد DHCP أو تبديل وصلات الانترنت) في محاولة للحفاظ على VPN اتصال. الإجراءات الافتراضية Tunnelblick عند تغيير إعدادات الشبكة عادة تعمل بشكل جيد، ولكن يمكنك تحديد إجراءات مختلفة على علامة التبويب \"أثناء الاتصال\" من \"خيارات متقدمة\" نافذة الإعدادات. </ P>\n<P> على <strong> عندما لم يتم التحقق </ قوي>، سوف Tunnelblick تجاهل التغييرات الشبكة. </ P>\n<P> <strong> يتم تعطيل </ strong> عند \"تعيين DNS / WINS\" لم يتم تعيين خانة الاختيار هذه إلى 'خادم الأسماء تعيين' أو 'تعيين خادم الأسماء (3.1). </ P>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>عند تفعيل الخيار</strong>، يتم إظهار نافذة حالة ال VPN لكل الإعدادات \"المشغلة\" عندما يكون مؤشر الفارة على أيقونة برنامج تانلبليك.</p><p>الإعدادات \"المشغلة\" هي الإعدادات التي قمت بتوصيلها منذ بدء إقلاع برنامج تانلبليك.</p><p><strong>يتوقف تفعيل هذا الخيار</strong>عند اختيارك ل \"عدم الإظهار\" في الإعدادات السابقة.</p>";
 
@@ -2270,9 +2293,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>عند تفعيل هذا الخيار</strong>، سيتم تطبيق نفس اسم المستخدم وكلمة السر و/أو المفتاح الخاص لكافة الإعدادات.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<strong><p>عند إختياره<strong/>، سيتم تعطيل جميع الشبكات باستثناء الشبكة الأساسية أثناء ال-VPN وهو ناشط.<p/>\n<p>يوصى بهذا لأن Tunnelblick يقوم بإعداد DNS فقط على الشبكة الأساسية.<p/>\n<strong><p>عند عدم إختياره<strong/>، لا يتم تعطيل واجهات الشبكة الثانوية<p/>\n<strong><p>مربع الاختيار هذا معطل<strong/> عند استخدام اتصال 'tap' وعند عدم استخدام .'اعداد النيم سيرفر'.<p/>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>عند تفعيل هذا الخيار</strong>، سيتم إظهار الإعدادات الموجودة ضمن مجلدات في قوائم فرعية في قائمة تانلبليك.</p>\n<p><strong>عند عدم تفعيل هذا الخيار</strong>، سيتم إظهار الإعدادات الموجودة ضمن مجلدات في قائمة تانلبليك.</p>";

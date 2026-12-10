@@ -1666,9 +1666,6 @@
 "The passphrase was not accepted." = "Đoạn văn bản không được chấp nhận.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Cấu hình riêng tư chưa bao giờ được bảo mật, vì vậy bạn không thể quay về bản sao bảo mật (shadow).";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Thư mục cấu hình mẫu đã được tạo trên Desktop của bạn và tệp cấu hình OpenVPN đã được mở trong TextEdit để bạn có thể sửa đổi tệp cho thiết lập VPN của mình.\n\nKhi bạn hoàn tất việc chỉnh sửa tệp cấu hình OpenVPN và lưu các thay đổi, vui lòng\n\n1. Di chuyển hoặc sao chép bất kỳ tệp khóa hoặc chứng chỉ nào được liên kết với cấu hình vào thư mục 'Cấu Hình VPN Tunnelblick Mẫu' trên Desktop của bạn.\n\n(Thư mục này đã được mở trong cửa sổ Finder để bạn có thể kéo các tệp vào đó.)\n\n2. Thay đổi tên của tệp cấu hình thành tên bạn chọn (không thay đổi phần mở rộng của tệp). Đây sẽ là tên mà Tunnelblick sử dụng cho cấu hình này.\n\n3. Để cài đặt cấu hình, hãy kéo tệp cấu hình và thả nó vào biểu tượng Tunnelblick trong thanh menu hoặc trên danh sách cấu hình trong tab 'Cấu hình' trong cửa sổ 'Chi tiết VPN'.";
 
 /* Window text */
@@ -2013,9 +2010,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Cảnh báo: Không thể sao chép một hoặc nhiều cài đặt. Xem Nhật Ký Điều Khiển để biết chi tiết.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Cảnh báo: Không thể sao chép một hoặc nhiều cài đặt. Xem Nhật Ký Điều Khiển để biết chi tiết.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Cảnh báo: Các cấu hình sau nên được kết nối khi máy tính khởi động, tuy nhiên hiện tại lại không được kết nối:\n\n%@";
 
@@ -2210,10 +2204,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Đã có phiên bản %1$@ cho Tunnelblick – Bạn đang ở phiên bản %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>Khi được chọn</strong>, IPv6 sẽ bị tắt trừ khi máy chủ OpenVPN đang được truy cập qua địa chỉ IPv6.</p>\n<p>Việc vô hiệu hóa IPv6 thường được khuyến nghị vì nhiều cấu hình VPN không bảo vệ chống rò rỉ thông tin do sử dụng IPv6. Hầu hết truy cập Internet hoạt động tốt mà không cần IPv6.</p>\n<p><strong>Khi không được chọn</strong>, IPv6 sẽ không bị tắt.</p>\n<p><strong> Checkbox này bị tắt</strong> khi sử dụng kết nối 'chạm' vì không thể thực thi checkbox này khi đang trong chế độ 'chạm' để kết nối.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Khi được chọn</strong>, IPv6 sẽ được bật.</p>\n<p><strong>Khi không được chọn</strong>, IPv6 sẽ không được kích hoạt.</p>\n<p>Việc vô hiệu hóa IPv6 thường được khuyến nghị vì nhiều cấu hình VPN không bảo vệ chống rò rỉ thông tin do sử dụng IPv6. Hầu hết truy cập Internet hoạt động tốt mà không cần IPv6.</p>\n<p><strong>Khi checkbox này đã được tắt</strong> cho cấu hình Tun.</p>\n";
 
@@ -2247,9 +2237,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Khi được đánh dấu</strong>, Tunnelblick sẽ cần quyền admin để cập nhật Tunnelblick.</p><p><strong>Khi không được đánh dấu</strong>, người dùng bình thường có quyền cập nhật Tunnelblick.</p><p><strong>Lưu ý: Cần quyền admin để thay đổi thiết lập này.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Khi được chọn</strong>, Tunnelblick sẽ theo dõi và phản ứng với những thay đổi trong cài đặt mạng (ví dụ: những thay đổi do gia hạn DHCP hoặc chuyển đổi kết nối Internet) để cố gắng giữ kết nối VPN. Các hành động mặc định của Tunnelblick khi cài đặt mạng thay đổi thường hoạt động tốt, nhưng bạn có thể chỉ định các hành động khác nhau trên tab 'Trong khi kết nối' của cửa sổ cài đặt 'Nâng cao'.</p>\n<p><strong>Khi không được chọn</strong>, Tunnelblick sẽ bỏ qua các thay đổi về mạng.</p>\n<p><strong>Khi checkbox này bị tắt</strong> khi 'Đặt DNS / WINS' không được đặt thành 'Đặt máy chủ định danh' hoặc 'Đặt máy chủ định danh (3.1)'.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Khi được chọn</strong>, Cửa sổ trạng thái VPN cho tất cả các cấu hình 'hoạt động' được hiển thị khi con trỏ ở trên biểu tượng Tunnelblick.</p><p>'Kích hoạt' cấu hình là cấu hình mà bạn đã cố gắng kết nối kể từ khi Tunnelblick được khởi chạy.</p><p><strong>Khi checkbox này bị tắt</strong> khi 'Không bao giờ hiển thị' được chọn ở phía trên.</p>";
 
@@ -2264,9 +2251,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Khi được chọn</strong>, tất cả các cấu hình sẽ chia sẻ cùng một tên người dùng, mật khẩu và / hoặc khóa riêng tư.</p>";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong> Khi được chọn</strong>, tất cả các giao diện mạng ngoại trừ giao diện chính sẽ được tắt trong khi VPN đang hoạt động.</p>\n<p>Điều này được khuyến nghị vì Tunnelblick chỉ thiết lập DNS trên giao diện mạng chính </p>\n<p> <strong>Khi không được chọn</strong>, các giao diện mạng phụ không bị tắt.</p>\n<p> <strong>Checkbox này bị tắt</strong> khi sử dụng kết nối 'nhấn' và khi không sử dụng 'Đặt máy chủ định danh'.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Khi được chọn</strong>, cấu hình bên trong các thư mục được hiển thị trong menu con của menu Tunnelblick.</p>\n<p><strong>Khi được chọn</strong>, cấu hình bên trong các thư mục được hiển thị trong menu Tunnelblick.</p>";

@@ -1282,6 +1282,9 @@
 "Do you wish to reinstall '%@' version %@?" = "Желаете ли да преинсталирате '%1$@' версия %2$@?";
 
 /* Window text */
+"Do you wish to remove one or more configurations or folders?\n\nRemoval is permanent and cannot be undone.\n\nSettings for removed configurations will also be removed permanently." = "Искате ли да изтриете една или повече конфигурации или папки?\n\nИзтриването на конфигурации е окончателно и не може да бъдат възстановени. \n\nВсички настройки в конфигурациите ще бъдат също окончателно загубени.";
+
+/* Window text */
 "Do you wish to replace '%@' version %@ with version %@?" = "Желаете ли да замените '%1$@' версия %2$@ с версия %3$@?";
 
 /* Window text */
@@ -1684,9 +1687,6 @@
 "The passphrase was not accepted." = "Секретната фраза не беше приета.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Личната конфигурация никога не е била защитена, така че не можете да я върнете към подсигуреното (скрито) копие.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Папка с примерна конфигурация беше създадена на вашия Десктоп и OpenVPN конфигурацията беше отворена в TextEdit, за да можете да направите промени за вашия VPN достъп.\n\nКогато приключите с редактирането на OpenVPN конфигурационен файл и запишете промените, моля:\n\n1. Преместете или копирайте ключовете и сертификатите свързани с конфигурацията в папка 'Sample Tunnelblick VPN Configuration' на вашия десктоп.\n\n(Тази папка е отворена в прозорец на програмата Finder, за по-лесно преместване (drag-drop) на файловете в нея.)\n\n2. Променете името на конфигурационния файл на име по ваш избор (не променяйте разширението на файла). Това ще бъде името, което Tunnelblick ще ползва за конфигурацията.\n\n3. За да инсталирате конфигурацията, преместете файла върху Tunnelblick иконата горе в менюто.";
 
 /* Window text */
@@ -1733,6 +1733,12 @@
 
 /* Window text. The first '%@' will be replaced by the name of a configuration. The second '%@' will be replaced by a list of names of OpenVPN options and when each was deprecated and removed. */
 "This VPN cannot be connected.\n\nThe OpenVPN configuration file for '%@' contains these OpenVPN options:\n\n%@\nNone of the versions of OpenVPN included in this version of Tunnelblick include the option(s).\n\nYou should update the configuration so it can be used with modern versions of OpenVPN." = "Не може да се свърже с VPN.\n\nКонфигурационният файл на OpenVPN '%1$@' съдържа следните опции:\n\n%2$@\nНяма версия на OpenVPN включена в тази версия на Tunnelblick която да поддържа тези опции.\n\nАктуализирайте конфигурацията към по-нова версия на OpenVPN.";
+
+/* Window text */
+"This VPN configuration includes one or more programs which will run as root when you connect to a VPN. The program(s) are part of the configuration and are not part of the Tunnelblick application.\n\nThey are able to TAKE COMPLETE CONTROL OF YOUR COMPUTER.\n\nYOU SHOULD NOT CONNECT THIS CONFIGURATION UNLESS YOU TRUST IT'S AUTHOR.\n\nDo you trust the author of the configuration and wish to allow the program(s) to run?\n\n" = "Тази VPN конфигурация включва една или повече програми, които ще се изпълняват от root потребител с административните ви права, когато се свържете с VPN. Програмата(ите) са част от конфигурацията, а не от приложението Tunnelblick.\n\nТе са способни да ПОЛУЧАТ ПЪЛЕН КОНТРОЛ НАД ВАШИЯ КОМПЮТЪР.\n\nНЕ ТРЯБВА ДА ИЗПОЛЗВАТЕ ТАЗИ КОНФИГУРАЦИЯ, ОСВЕН АКО НЕ СЕ ДОВЕРЯВАТЕ НА АВТОРА Й.\n\nДоверявате ли се на автора на конфигурацията и искате да разрешите на програмата(ите) да се изпълнява?\n\n";
+
+/* Window text */
+"This VPN configuration includes one or more programs which will run as you when you connect to a VPN. The program(s) are part of the configuration and are not part of the Tunnelblick application.\n\nYou should connect this configuration only if you trust it's author.\n\nDo you trust the author of the configuration and wish to allow the program(s) to run?\n\n" = "Тази VPN конфигурация включва една или повече програми, които ще се изпълняват с вашите права, когато се свържете с VPN. Програмата(ите) са част от конфигурацията, а не от приложението Tunnelblick.\n\nИЗПОЛЗВАЙТЕ ТАЗИ КОНФИГУРАЦИЯ САМО АКО НЕ СЕ ДОВЕРЯВАТЕ НА АВТОРА Й.\n\nДоверявате ли се на автора на конфигурацията и искате да разрешите на програмата(ите) да се изпълнява?\n\n";
 
 /* Window text */
 "This VPN requires you to respond to a question but has not provided the question." = "VPNът изисква отговор на въпрос, но такъв не беше зададен.";
@@ -1823,6 +1829,9 @@
 
 /* Window text */
 "Tunnelblick failed to repair problems with preferences for '%@'. Details are in the Console Log" = "Tunnelblick не успя да поправи проблемите със свойствата на '%@'. Подробностите са в конзолния лог";
+
+/* Window text */
+"Tunnelblick failed to store a management password for '%@'." = "Tunnelblick не успя да запази паролата за управление на '%@'.";
 
 /* Window text */
 "Tunnelblick has been secured." = "Tunnelblick беше подсигурен.";
@@ -1972,10 +1981,16 @@
 "Unable to load contents of %@ as UTF-8" = "Неуспешно зареждане на съдържанието на %@ като UTF-8";
 
 /* Window text */
+"Unable to make the '%@' configuration shared. See the console log for details." = "Неуспех при споделяне на конфигурация '%@'. Вижте лога на конзолата за подробности.";
+
+/* Window text */
 "Unable to parse configuration file as UTF-8" = "Неуспешно зареждане на конфигурационен файл като UTF-8";
 
 /* Window text */
 "Unable to replace the '%@' configuration\n" = "Не може да замени '%@' конфигурацията\n";
+
+/* Window text */
+"Unable to restore permissions on configuration file after modification" = "Не може да възстанови правата върху конфигурационния файл след промяната";
 
 /* Window text */
 "Unable to secure %@ because it is owned by %@" = "Не може да подсигури %1$@, защото тя е собственост на %2$@";
@@ -2032,7 +2047,7 @@
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Предупреждение: Една или повече настройки не могат да бъдат копирани. Вижте конзолния лог за подробности.";
 
 /* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Предупреждение: Една или повече настройки не могат да се дублират. Вижте конзолния лог за подробности.";
+"Warning: One or more settings could not be moved. See the Console Log for details." = "Предупреждение: Една или повече настройки не могат да бъдат преместени. Вижте конзолния лог за подробности.";
 
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Внимание: Следните конфигурации, които трябва да се свържат при стартиране на компютъра, не успяха да се свържат:\n\n%@\n";
@@ -2228,10 +2243,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick %1$@ е наличен – вие имате %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>Когато е маркиран</strong>, IPv6 е забранен докато OpenVPN сървърът е достъпван по IPv6 адрес.</p>\n<p>Забраняването на IPv6 е често препоръчвано защото много VPN конфигурации не предпазват от изтичане на информация причинена от използването на IPv6. Повечето връзки към интернет работят и без IPv6.</p>\n<p><strong>Когато не е маркиран</strong>, IPv6 няма да бъде забранен.</p>\n<p><strong>Тази опция е изключена и не може да се променя</strong> когато се ползва 'tap' връзка, защото не може да бъде активиране върху 'tap' връзка.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Когато е маркиран</strong>, IPv6 е разрешем.</p>\n<p><strong>Когато не е маркиран</strong>, IPv6 е забранен.</p>\n<p>Забраняването на IPv6 е често препоръчвано защото много VPN конфигурации не предпазват от изтичане на информация причинена от използването на IPv6. Повечето връзки към интернет работят и без IPv6.</p>\n<p><strong>Тази опция не е налична</strong> за Tun конфигурации.</p>";
 
@@ -2268,9 +2279,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Когато е маркирана</strong>, Tunnelblick ще изисква оторизации на администратор на компютъра, за да актуализира Tunnelblick.</p><p><strong>Когато е немаркирана</strong>, обикновените потребители ще могат да актуалзиират Tunnelblick.</p><p><strong>Заб.: Изискват се права на администратор на компютъра, за да може да се промени тази настройка.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Когато е маркиран</strong>, Tunnelblick ще наблюдава и реагира при промени в мрежовите настройки (наприме промени причинени от подновяване на DHCP или смяна на мрежите), за да поддържа VPN връзката активна. Настройките на Tunnelblick's по подразбиране обикновно работят доре, но може да зададете различно действия в таб 'Докато е свързан' и в 'Разширени' настройки.</p>\n<p><strong>Когато не е маркиран</strong>, Tunnelblick ще игнорира промени в мрежите.</p>\n<p><strong>Тази опция е неактивна</strong> когато 'Задаване на DNS/WINS' не е настроен на 'Използвай nameserver' или 'Използвай nameserver(3.1)'.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Ако е избрана</strong>, VPN статус прозореца за всички активни конфигурации ще се показва когато мишката е над иконата на Tunnelblick.</p><p>'Активни' конфигурации са конфигурации, за които са правени свързвания откакто е стартиран Tunnelblick.</p><p><strong>Неактивна</strong> когато 'Не показвай никога' е избрано по-горе.</p>";
 
@@ -2288,9 +2296,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Ако е маркирано</strong>, всички конфигурации ще споделят едни и същи потрбителско име, парола и/или частен ключ.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>Ако е маркирано</strong>, всички мрежови интерфейси освен основния ще бъдат изключени докато VPN връзката е активна.</p>\n<p>Това се препоръчва понеже Tunnelblick задава DNS само на основния мрежови интерфейс.</p>\n<p><strong>Ако НЕ е маркирано</strong>, вторичните мрежови интерфейси не са изключени.</p>\n<p><strong>Ако не е активна опцията</strong> е когато се ползва 'tap' свързване и не е активна опцията 'Set nameserver'.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Ако е маркирано</strong>, конфигурациите, които са в подпапки ще се показват в подменю на менюто на Tunnelblick.</p>\n<p><strong>Ако не е маркирано</strong>, конфигурациите, които са в подпапки ще се показват в самото меню на Tunnelblick.</p>";

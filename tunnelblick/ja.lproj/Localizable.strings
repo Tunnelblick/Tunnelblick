@@ -1687,9 +1687,6 @@
 "The passphrase was not accepted." = "このパスフレーズは拒否されました";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "この個人用設定は一度も安全にしたことがないため、変更を取り消して安全な(シャドー)コピーに戻すことはできません。";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "サンプル設定フォルダをデスクトップに作成して、テキストエディットで OpenVPN 設定ファイルを開きました。接続先の VPN に合うように修正してください。\n\n設定ファイルの修正が終わってファイルを保存したら、以下の手順で接続先をインストールできます。\n\n1. この接続先に関係する全ての鍵や証明書を、デスクトップにある「Sample Tunnelblick VPN Configuration」フォルダの中に入れてください。\n\n(このフォルダのファインダーウィンドウが開いていますので、そこへファイルをドラッグします。)\n\n2. 設定ファイルの名前を接続先にふさわしいものに変更してください。(拡張子は変更しないでください。) Tunnelblickではこれを接続先の名前として使用します。\n\n3. メニューバーにあるTunnelblickアイコン、または「VPNの詳細」ウィンドウの「接続先」タブにある接続先一覧に設定ファイルをドラッグ&ドロップしてください。";
 
 /* Window text */
@@ -2034,9 +2031,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "警告: この設定をコピできませんでした。詳細はコンソールログを参照してください。";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "警告: この設定をコピできませんでした。詳細はコンソールログを参照してください。";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "警告: 以下の設定はコンピューターの起動時に接続するよに設定されていますが、接続されません:\n\n%@\n";
 
@@ -2231,10 +2225,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick%1$@が利用可能です − あなたは%2$@があります。</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>チェックした場合</strong>、 IPv6経由でOpenVPNサーバーがアクセスされていない場合にはIPv6が無効化されます。</p>\n<p>VPN設定の多くはIPv6使用による情報漏洩への対策がなされていないため、IPv6を無効化することを多くの場合推奨します。ほとんどの場合IPv6を使用しなくてもインターネットはアクセスできます。</p>\n<p><strong>チェックしなかった場合</strong>、 IPv6は無効化されません。</p>\n<p>”タップ”接続は強制できないので、”タップ”接続を使用すると<strong>このチェックボックスは無効化されます。</strong></p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>チェックした場合</strong>、IPv6は無効化されます。</p>\n<p><strong>チェックしなかった場合</strong>、IPv6は無効化されません。</p>\n<p>多くの場合、IPv6を無効化することを推奨します。何故ならば、多くのVPN設定はIPv6使用による情報漏洩の防衛がありません。ほとんどのインターネットはIPv6を使用しなくてもアクセスできます。</p>\n<p>設定を調整すると、<strong>このチェックボックスは無効化できません</strong>。</p>\n";
 
@@ -2268,9 +2258,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>チェックした場合</strong>、Tunnelblickをアップデートするために、Tunnelblickは管理者権限が必要です。</p><p><strong>チェックしなかった場合</strong>、普通のユーザーがTunnelblickをアップデートできます。</p><p><strong>ご注意：設定の変更するために管理者権限が必要です。</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>チェックすると</strong>、Tunnelblickは、ネットワーク設定の変更（DHCPの更新やインターネット接続の切替えによる変更など）を監視して対応し、VPN接続を維持しようとします。 ネットワーク設定が変更されたときのTunnelblickのデフォルトのアクションは通常は正常に機能しますが、[詳細設定]ウィンドウの[接続中]タブで別のアクションを指定できます。</P>\n<p><strong>チェックされていない場合</strong>、Tunnelblickはネットワークの変更を無視します。</p>\n<p>「DNS / WINSの設定」が「ネームサーバーの設定」または「ネームサーバー(3.1)の設定」に設定されていない場合、<strong>このチェックボックスは無効になります</strong>。</p>\n";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>チェックすると</strong>、ポインタがTunnelblickアイコンの上にある場合、すべての「アクティブ」構成のVPNステータスウィンドウが表示されます。</p><p>「アクティブ」な構成とは、Tunnelblickの起動以降に接続を試みた構成です。</p><p>上で[表示しない]が選択されている場合、<strong>このチェックボックスは無効になっています</strong>。</p>\n";
 
@@ -2285,9 +2272,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>チェックを入れた時</strong>、全ての設定は同じユーザー名、パスワードと/もしくは秘密鍵を共有します。</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>チェックを入れると</strong>、VPNがアクティブの間は優先するもの以外の全てのネットワークインターフェイスが無効になります。</p>\n<p> そうするとTunnelblick は優先のネットワークインターフェイスのみDNSを設定するのでお勧めです。</p>\n<p><strong>チェックを外すと</strong>、二次のインターフェイスが無効になりません。</p>\n<p>”タップ”接続を使って”ネームサーバーを設定”を使用しない場合、<strong>このチェックボックスは無効になります</strong>。</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>チェックすると</strong>、フォルダ内の構成は、Tunnelblickメニューのサブメニューに表示されます。</p>\n<p><strong>チェックされていない場合</strong>、フォルダ内の構成は、Tunnelblickメニューに表示されます。</p>";

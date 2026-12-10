@@ -1672,9 +1672,6 @@
 "The passphrase was not accepted." = "Adgangskoden ble ikke akseptert.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Den private konfigurasjonen har aldri blitt sikret, så du kan ikke tilbakestille til sikker (skygge) kopi.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Eksempel konfigurasjonsmappen har blitt opprettet på Skrivebordet, og OpenVPN-konfigurasjonsfilen blir åpnet i TextEdit slikt at du kan tilpasse filen slik at den stemmer med din konfigurasjon. \n\nNår du er ferdig med å redigere OpenVPN-filen og har lagret endringen kan du fortsette med disse stegene:\n\n1. Flytt eller kopier alle nøkler- eller sertifikat-filer som hører til konfigurasjonen til eksempelmappen på ditt Skrivebord.\n\n(Mappen har blitt åpnet i Finder, så du kan dra filer til den)\n\n2. Endre navnet på konfigurasjonsfilen til et navn du velger (ikke endre filendingen). Dette vil bli navnet som Tunnelblick bruker for konfigurasjonen. \n\n3. For å installere konfigurasjonen, dra filen og slipp den på Tunnelblick ikonet i oppgavelinjen.";
 
 /* Window text */
@@ -2019,9 +2016,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Advarsel: En eller flere innstillinger kunne ikke bli kopiert. Se konsolloggen for detaljer.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Advarsel: En eller flere innstillinger kunne ikke dupliseres. See konsolloggen for detaljer.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Advarsel: Følgende konfigurasjoner, som skal koble til når datamaskinen starter, er ikke tilkoblet:\n\n%@\n";
 
@@ -2216,10 +2210,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick %1$@ er nå tilgjengelig – du har %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>Når avkrysset</strong>, vil IPv6 bli deaktivert med mindre OpenVPN-serveren tilkobles via en IPv6-addresse.</p>\n<p>Å deaktivere IPv6 er ofte anbefalt fordi mange VPN-konfigurasjoner ikke beskytter mot informasjonslekkasjer når en bruker IPv6. De fleste internettforbindelser fungerer fint uten IPv6.</p>\n<p><strong>Når ikke avkrysset</strong>, vil ikke IPv6 bli deaktivert.</p>\n<p><strong>Denne avkryssingsboksen er deaktivert</strong> ved bruk av 'tap'-forbindelser fordi dette ikke kan håndheves på 'tap'-forbindelse.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Når avkrysset</strong>, vil IPv6 være aktivert.</p>\n<p><strong>Når ikke avkrysset</strong>, vil ikke IPv6 være aktivert.</p>\n<p>Deaktivering IPv6 er ofte anbefalt fordi mange VPN-konfigurasjoner ikke kan gardere seg mot informasjonslekkasjer som skyldes bruk av IPv6. De fleste Internett-forbindelser fungerer fint uten IPv6.</p>\n<p><strong>Dette valget er utilgjengelig</strong> for Tun-konfigurasjoner.</p>";
 
@@ -2256,9 +2246,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Når avkrysset</strong>, vil Tunnelblick kreve autorisasjon fra en datamaskinadministrator for å oppdatere Tunnelblick.</p>\n<p><strong>Når ikke avkrysset</strong>, vil en standardbruker få lov til å oppdatere Tunnelblick.</p>\n<p><strong>Merk: Autorisasjon fra en datamaskinadministrator er nødvendig for å endre denne innstillingen.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Når avkrysset</strong>, vil Tunnelblick se etter og reagere på endringer i nettverksinnstillingene (for eksempel endringer forårsaket av DHCP-fornyelser eller bytte av internettforbindelser) for å forsøke å holde VPN tilkoblet. Tunnelblicks standard handling når nettverksinnstillingene endres fungerer vanligvis godt, men du kan angi andre handlinger i fanen \"Mens tilkoblet\" under innstillingene for 'Avansert'.</p>\n<p><strong>Når ikke avkrysset</strong>, vil Tunnelblick ignorere nettverksendringer.</p>\n<p><strong>Dette valget er utilgjengelig</strong> når 'Set DNS / WINS' ikke er satt til 'Set nameserver' eller 'Sett navnetjener (3.1) '.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Når skrudd på</strong>, er VPN sine statusvinduer for alle 'aktive' konfigurasjoner vises når pekeren er over Tunnelblick-ikonet.</p><p>'Aktive' konfigurasjoner er konfigurasjoner som du har forsøkt å koble med siden Tunnelblick ble startet.</p><p><strong>Dette er valget er deaktiver</strong> når 'Vis aldri' er valgt ovenfor.</p>";
 
@@ -2276,9 +2263,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Ved avkrysning</strong> vil alle konfigurasjoner dele samme brukernavn, passord, og/eller private nøkkel.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>Når dette er valgt</strong>, vil alle nettverkstilkoblinger utenom den primære tilkoblingen bli koblet ut, så lenge VPN-tilkoblingen er i bruk.</p>\n<p>Dette er anbefalt siden Tunnelblick kun setter opp DNS på den primære nettverkstilkobingen.</p>\n<p><strong>Når dette ikke er valgt</strong>, vil ikke sekundære nettverkstilkoblinger bli koblet ut.</p>\n<p><strong>Dette valget er ikke tilgjengelig</strong> når man bruker en 'tap' forbindelse, og når man ikke bruker 'Sett navnetjener'.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Når avkrysset</strong>, vil konfigurasjoner som er inne i mappene vises i undermenyer av Tunnelblick-menyen.</p><p><strong>Når ikke avkrysset</strong>, vil konfigurasjoner som er inne i mappene vises i Tunnelblick-menyen.</p>";

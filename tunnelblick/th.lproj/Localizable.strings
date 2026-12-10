@@ -1588,9 +1588,6 @@
 "The passphrase was not accepted." = "ไม่ยอมรับรหัสผ่าน";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "คอนฟิกเกอเรชันส่วนตัวไม่เคยถูกเก็บรักษาไว้ ดังนั้นคุณไม่สามารถเปลี่ยนกลับไปใช้สำเนาที่เก็บรักษาไว้ได้";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "โฟลเดอร์คอนฟิกเกอเรชันตัวอย่างได้ถูกสร้างไว้บนเดสก์ท็อปของคุณ และไฟล์คอนฟิกเกอเรชัน OpenVPN ถูกเปิดด้วย TextEdit แล้วเพื่อให้คุณสามารถแก้ไขสำหรับระบบ VPN ของคุณ\n\nเมื่อคุณได้แก้ไฟล์คอนฟิกเกอเรชัน OpenVPN และบันทึกการแก้ไข้เรียบร้อยแล้ว โปรด\n\n1. ย้ายหรือคัดลอกกุญแจใดๆหรือไฟล์ใบรับรองที่เกี่ยวข้องกับคอนฟิกเกอเรชันไปใส่ในโฟลเดอร์ 'ตัวอย่างคอนฟิกเกอเรชัน VPN ของ Tunnelblick' บนเดสก์ท็อปของคุณ\n\n(โฟลเดอร์นี้ได้ถูกเปิดด้วย Finder แล้วเพื่อให้คุณลากไฟล์ไปใส่มัน)\n\n2. เปลี่ยนชื่อของไฟล์คอนฟิกเกอเรชันไปเป็นชื่อที่คุณต้องการ (ห้ามแก้นามสกุลของไฟล์) ชื่อนี้จะเป็นชื่อที่ Tunnelblick ใช้เรียกคอนฟิกเกอเรชัน\n\n3. เพื่อจะติดตั้งคอนฟิกเกอเรชัน ให้ลากไฟล์คอนฟิกเกอเรชันไปปล่อยบนไอคอน Tunnelblick ในแถบเมนูหรือบนรายการคอนฟิกเกอเรชันในแท็ป 'คอนฟิกเกอเรชัน' ในหน้าต่าง 'รายละเอียด VPN'";
 
 /* Window text */
@@ -1916,9 +1913,6 @@
 
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "คำเตือน: ไม่สามารถคัดลอกการตั้งค่าอย่างน้อย 1 ชุด ดูรายละเอียดได้ที่ Console Log";
-
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "คำเตือน: ไม่สามารถสำเนาการตั้งค่าอย่างน้อย 1 ชุด ดูรายละเอียดได้ที่ Console Log";
 
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "คำเตือน: คอนฟิกเกอเรชันต่อไปนี้ ซึ่งควรจะเชื่อมต่อเมื่อเครื่องคอมพิวเตอร์เริ่มทำงานนั้น ไม่สามารถเชื่อมต่อได้:\n\n%@\n";

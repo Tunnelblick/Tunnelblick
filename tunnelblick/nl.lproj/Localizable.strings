@@ -1038,6 +1038,9 @@
 /* Window text */
 "A configuration which requires a passphrase (private key) or a username and password cannot connect when the computer starts." = "Een configuratie die een wachtwoordzin (privésleutel) of een gebruikersnaam en wachtwoord vereist kan geen verbinding maken tijdens het starten van de computer.";
 
+/* Window text. */
+"A folder name cannot end in '.tblk'" = "Een foldernaam mag niet eindigen op '.tblk'";
+
 /* Window text */
 "A passphrase is required to connect to\n  %@%@" = "Er is een wachtzin vereist om te verbinden met\n  %1$@%2$@";
 
@@ -1102,6 +1105,9 @@
 "An error occurred trying to get information about updates.\n\n%@For more information, see the log at\n\n%@" = "Fout bij het opvragen van informatie over updates\n\n%1$@Meer informatie, zie de log op\n\n%2$@";
 
 /* Window text */
+"An error occurred while trying to install or replace one or more configurations." = "Er is een fout opgetreden tijdens het installeren of vervangen van een of meer configuraties.";
+
+/* Window text */
 "An error occurred while trying to launch Tunnelblick." = "Er is een fout opgetreden bij het opstarten van Tunnelblick.";
 
 /* Window text */
@@ -1130,6 +1136,9 @@
 
 /* Window text; the %@ will be replaced by the name of a configuration. */
 "An update to the %@ VPN configuration is available.\n\nDo you wish to update the configuration?\n\n" = "Een update voor de %@ VPN configuratie is beschikbaar.\n\nWil je de configuratie bijwerken?\n\n";
+
+/* Window text */
+"Are you sure you wish to connect this configuration, which includes programs which can TAKE COMPLETE CONTROL OF YOUR COMPUTER?\n\n" = "Weet u zeker dat u wilt verbinden met deze configuraties, die programma's bevat die DE CONTROLE OVER DE COMPUTER VOLLEDIG KUNNEN OVERNEMEN?\n\n";
 
 /* Window text */
 "Are you sure you wish to delete the credentials (private key and/or username and password) for %ld configurations that are stored in the Keychain?" = "Weet u zeker dat u de aanmeldgegevens (privésleutel en/of gebruikersnaam en wachtwoord) wilt verwijderen voor %ld configuraties die zijn opgeslagen in de sleutelhanger?";
@@ -1261,10 +1270,19 @@
 "Do you wish to delete the %@ credentials?" = "Wilt u de %@ aanmeldgegevens verwijderen?";
 
 /* Window text */
+"Do you wish to install or replace %lu configurations?" = "Wilt u de %lu configuraties installeren of vervangen?";
+
+/* Window text */
+"Do you wish to install or replace one configuration?" = "Wilt u een configuratie installeren of vervangen?";
+
+/* Window text */
 "Do you wish to install the '%@' configuration so that all users can use it, or so that only you can use it?\n\n" = "Wilt u de configuratie '%@' installeren zodat alle gebruikers deze kunnen gebruiken of alleen u deze kunt gebruiken?\n\n";
 
 /* Window text */
 "Do you wish to reinstall '%@' version %@?" = "Wilt u ' %1$@' versie %2$@ opnieuw installeren?";
+
+/* Window text */
+"Do you wish to remove one or more configurations or folders?\n\nRemoval is permanent and cannot be undone.\n\nSettings for removed configurations will also be removed permanently." = "Wilt u één of meer configuraties of folders verwijderen?\n\nVerwijderen is definitief en kan niet ongedaan gemaakt worden. \n\nBijbehorende instellingen zullen ook definitief verwijderd worden.";
 
 /* Window text */
 "Do you wish to replace '%@' version %@ with version %@?" = "Wilt u '%1$@' met versie %2$@ vervangen door versie %3$@?";
@@ -1669,9 +1687,6 @@
 "The passphrase was not accepted." = "De wachtwoordzin is niet geaccepteerd.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "De prive configuratie is nooit beveiligd, daardoor kan er niet teruggekeerd worden naar de beveiligde (schaduw) kopie.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "De voorbeeld configuratie folder is aangemaakt op uw bureaublad, en het OpenVPN configuratiebestand werd geopend in de Teksteditor zodat u het bestand van uw VPN instellingen kunt wijzigen.\n\nAls u klaar bent met het bewerken van de OpenVPN configuratiebestand en de wijzigingen hebt opgeslagen, doe dan het volgende\n\n1. Verplaats of kopieer iedere toets of certificaat bestanden die verband houden met de configuratie in de map 'Sample Tunnelblick VPN Configuration' op uw bureaublad.\n\n(Deze map werd geopend in een Finder-venster, zodat u de bestanden ernaar kunt verslepen.)\n\n2. Verander de naam van het configuratiebestand naar een naam van uw keuze (wijzig in geen geval de bestandsextensie). Dit zal de naam zijn die Tunnelblick gebruikt voor de configuratie.\n\n3. Om de configuratie te installeren, sleept u het configuratiebestand en zet het neer op het Tunnelblick-icoon in de menubalk of op de lijst van configuraties in het tabblad 'Instellingen' van de 'VPN Details' venster.";
 
 /* Window text */
@@ -1808,6 +1823,9 @@
 
 /* Window text */
 "Tunnelblick failed to repair problems with preferences for '%@'. Details are in the Console Log" = "Tunnelblick slaagde er niet in om problemen op te lossen met voorkeuren voor '%@'. Details staan in het Console Log";
+
+/* Window text */
+"Tunnelblick failed to store a management password for '%@'." = "Tunnelblick heeft geen beheerswachtwoord kunnen opslaan voor '%@'.";
 
 /* Window text */
 "Tunnelblick has been secured." = "Tunnelblick is beveiligd.";
@@ -2016,9 +2034,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Waarschuwing: Een of meer instellingen konden niet worden gekopieerd. Zie de Console Log voor meer details.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Waarschuwing: Een of meer instellingen konden niet worden gedupliceerd. Zie de Console Log voor meer details.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Waarschuwing: de volgende configuraties, die moeten worden gestart wanneer de computer opstart, zijn niet verbonden:\n\n%@\n";
 
@@ -2213,10 +2228,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick %1$@ is nu beschikbaar – je hebt %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p> IPv6 zal uitgeschakeld worden <strong>indien aangevinkt</strong>, tenzij de OpenVPN-server benaderd wordt via een IPv6-adres.</p>\n<p>Het uitschakelen van IPv6 is aan te bevelen omdat veel VPN-configuraties geen bescherming bieden tegen gegevenslekken die worden veroorzaakt door het gebruik van IPv6. De meeste internettoegang werkt prima zonder IPv6.</p>\n <p><strong>Indien niet aangevinkt</strong>, zal IPv6 niet uitgeschakeld worden.</p>\n<p><strong>Dit selectievakje is uitgeschakeld</strong> bij het gebruik van een 'tap'-connectie omdat het niet kan worden afgedwongen bij een 'tap'-connectie.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Wanneer aangevinkt</strong>, zal IPv6 ingeschakeld worden.</p>\n<p><strong>Wanneer niet aangevinkt</strong>, zal IPv6 niet ingeschakeld worden.</p>\n<p>IPv6 uitschakelen is meestal aan te raden omdat veel VPN configuraties niet beschermen tegen het lekken van informatie veroorzaakt door het gebruik van IPv6. De meeste internetverbindingen werken prima zonder IPv6.</p>\n<p><strong>Deze checkbox is uitgeschakeld</strong> voor Tun configuraties.</p>";
 
@@ -2250,9 +2261,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Wanneer aangevinkt</strong>, zijn beheerders-rechten vereist om Tunnelblick te kunnen updaten.</p><p><strong>Wanneer niet aangevinkt</strong>, zal een standaard-gebuiker Tunnelblick kunnen updaten</p><p><strong>Opmerking: Beheerders-rechten zijn vereist om deze instelling aan te kunnen passen.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Wanneer aangevinkt</strong>, Tunnelblick zal kijken naar en reageren op veranderingen in de netwerkinstellingen (bijvoorbeeld, wijzigingen veroorzaakt door DHCP vernieuwingen of schakelende internet verbindingen) in een poging om de VPN verbinding te behouden. De standaard acties van Tunnelblick wanneer netwerkveranderingen optreden werken goed in de meeste gevallen, maar je kunt verschillende acties opgeven in de tab 'While Connected' of de 'Advanced' instelscherm.</p>\n<p><strong>Wanneer niet aangevinkt</strong>, Tunnelblick zal netwerk wijzigingen negeren.</p>\n<p><strong>Deze keuzebox is niet beschikbaar</strong> wanneer 'Set DNS/WINS' niet is ingesteld naar 'Set nameserver' of 'Set nameserver (3.1)'.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Wanneer aangevinkt</strong>, wordt het VPN status scherm voor alle 'actieve' configuraties getoond als de muis over het Tunnelblick icoon wordt geplaatst.</p><p>'Actieve' configuraties zijn configuraties die sinds het opstarten van Tunnelblick zijn gebruikt om een verbinding te maken.</p><p><strong>Dit keuzevak is gedeactiveerd</strong> als 'Toon nooit' hierboven is geselecteerd.</p>";
 
@@ -2267,9 +2275,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Wanneer aangevinkt</strong>, zullen alle configuraties dezelfde gebruikersnaam, wachtwoord en/of privé sleutel gebruiken.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>Indien geselecteerd</strong> worden alle netwerkinterfaces uitgeschakeld als het VPN actief is, met uitzondering van de primaire netwerkinterface.</p>\n<p>Dit is wenselijk aangezien Tunnelblick alleen DNS op de primaire netwerkinterface instelt</p>\n<p><strong>Indient niet geselecteerd</strong> worden secondaire netwerkinterfaces niet uitgeschakeld</p>\n<p><strong>Deze optie is niet beschikbaar</strong> bij gebruik van een 'tap' verbinding en wanneer 'nameserver configureren' niet wordt gebruikt.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Wanneer aangevinkt</strong>, configuraties welke in de mappen aanwezig zijn worden getoond in de submenu's van het Tunnelblick menu.</p>\n<p><strong>Wanneer niet aangevinkt</strong>, configuraties welke in de mappen aanwezig zijn worden getoond in het Tunnelblick menu.</p>";

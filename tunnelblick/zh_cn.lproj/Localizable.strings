@@ -44,6 +44,9 @@
 "All Users" = "所有用户";
 
 /* Button */
+"Always Allow" = "始终允许";
+
+/* Button */
 "Always load Tap driver" = "总是加载 Tap 驱动程序";
 
 /* Button */
@@ -1660,9 +1663,6 @@
 "The passphrase was not accepted." = "不接受此密码。";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "这个私人配置从来没有生成过安全副本，所以你无法重置到安全副本.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "示例配置文件文件夹已经在您的桌面上创建完成，且其中的 OpenVPN 的配置文件已经用“文本编辑”应用程序打开，您可以编辑这个文件以设置你的 VPN 。\n\n当您编辑完成完并保存 OpenVPN 的配置文件后，请\n\n1、移动或拷贝与这个配置文件相关的所有认证文件，到您桌面上的 '示例配置文件' 目录里。\n\n（这个文件夹已经用 Finder 打开，您可以将文件直接拖拽进去）\n\n2、为配置文件取一个你喜欢的名字（请不要改变文件的扩展名）。这个名字将会被 Tunnelblick 用来标识配置文件。\n\n3、将这个配置文件拖拽到菜单栏的 Tunnelblick 图标上，或者拖动到 VPN 详情窗口的配置分页里的配置列单上，即可安装此配置文件。";
 
 /* Window text */
@@ -2007,9 +2007,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "警告: 未能拷贝一个或多个设置项。 详情请查看控制台日志。";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "警告: 未能重复制一个或多个设置项。 详情请查看控制台日志。";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "警告：以下被设置为计算机启动时自动连接的配置没有能自动连接成功：\n\n%@\n";
 
@@ -2198,10 +2195,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick更新 %1$@ 现已可用 - 您使用的版本是 %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>如果选中</strong>，如果 OpenVPN 服务器并非通过IPv6地址访问，则IPv6 将会被禁用。</p>\n<p>禁用 IPv6 通常是推荐的，因为很多VPN配置并无法保证不因IPv6导致信息泄露。 大多数的互联网访问也可以在没有IPv6的情况下良好工作。</p>\n<p><strong>如果不勾选</strong>， IPv6 将不会被禁用。</p>\n<p>如果使用 TAP 连接 <strong>此复选框将不可用</strong>，因为这个选项无法被用于TAP连接上。</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>选中时</strong>将停用IPV6</p>\n<p>当某些VPN配置会泄漏信息时，请关闭IPv6。多数网络配置在没有IPv6的时候也可以正常工作</p>\n<p><strong>不选中此项时</strong>IPv6不会被关闭。</p>\n<p><strong>在使用tun时 </strong>此项不可用</p>";
 
@@ -2235,9 +2228,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>当选中时</strong>，Tunnelblick将申请电脑管理员的授权才能更新。</p>\n<p><strong>不选中时</strong>，将允许普通用户更新Tunnelblick。</p><p><strong>提示：需要管理员授权才能修改此项设置。</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>当勾选时</strong>，Tunnelblick 将会监视并在网络发生变化时 （例如，由 DHCP 续租发生的网络变化，或者切换网络连接时）重新连接，以保持与 VPN 服务器的连接。当网络发生变化是，Tunnelblick 的默认行为通常会正常工作，但你可以在 '高级'设置窗口中的 '当连接时' 选项卡中指定不同的行为。</p>\n<p><strong>当没有勾选是</strong>，Tunnelblick 会负略掉网络的改变。</p>\n<p>当 'Set DNS/WINS' 没有被设置为 'Set nameserver' 或 'Set nameserver(3.1)' 时，<strong>该复选框不可用</strong></p>。";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>选中时</strong>，鼠标悬停在Tunnelblick图标上的时候将展示所有‘活跃’ 配置的VPN状态窗口。</p><p>‘活跃’ 配置是指打开了Tunnelblick之后你连接过的配置。</p><p>如果选中了上面的‘永不显示’ <strong>此复选框会被禁用</strong>。</p>";
 
@@ -2246,9 +2236,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>选中时</strong>，所有配置会共享同样的用户名，密码和（如果有）私钥。</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>选中后</strong>，当VPN激活时，除了主要接口外的所有网络接口将被禁用。</p>\n<p>建议这样做，因为Tunnelblick只在主网络接口上设置DNS。</p>\n<p><strong>未选中时</strong>，次要网络接口没有被禁用。</p>\n<p>在使用“tap”连接并且没有“设置域名服务器”时，<strong>这个复选框会被禁用</strong> 。</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>选中时</strong>，文件夹内部的配置会展示在Tunnelblick的子菜单上。</p>\n<p><strong>不选中时</strong>，文件夹中的配置会展示在Tunnelblick的菜单栏上。</p>";

@@ -1687,9 +1687,6 @@
 "The passphrase was not accepted." = "Фразу-ключ було відхилено.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Приватні конфігурації жодного разу не були збережені, тому ви не можете повернутися до збереженої (тіньової) копії.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Папка для тестових конфігурацій була створена на вашому Робочому столі і файл конфігурації OpenVPN був відкритий у програмі TextEdit для можливості редагування параметрів VPN.\n\nПісля завершення редагування файлу конфігурації OpenVPN та збереження змін, будь ласка, зробіть наступне:\n\n1. Перенесіть або скопіюйте будь-які ключі або сертифікати, асоційовані з конфігурацією, в папку \"Sample Tunnelblick VPN Configuration\" на вашому Робочому столі.\n\n(Цю папку було відкрито у вікні Finder, аби ви мали змогу перетягнути в неї файли.)\n\n2. Переіменуйте файл конфігурації за вашим бажанням (але не змінюйте розширення файлу). Ця назва буде використовуватись Tunnelblick для конфігурації.\n\n3. Для встановлення файлу конфігурації, перетягніть його на іконку Tunnelblick в рядку меню чи на список конфігурацій у табі \"Конфігурації\" вікна \"Деталі VPN\".";
 
 /* Window text */
@@ -2049,9 +2046,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Попередження: Один або декілька параметрів не вдалося зкопіювати. Подробиці в журналі Консолі.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Попередження: Один або декілька параметрів не вдалося здублювати. Подробиці в журналі Консолі.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Попередження: Наступні конфігурації, які повинні під'єднатись під час старту комп'ютера, не під'єднані:\n\n%@\n";
 
@@ -2246,10 +2240,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Доступна версія Tunnelblick %1$@ – наявна %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>Якщо обрано</strong>, IPv6 буде відключено, окрім випадків, коли доступ до VPN сервера виконується через IPv6.</p>\n<p>Відключення IPv6 зазвичай є рекомендованим, адже більшість VPN конфігурацій не захищають від витоків даних спричинених саме IPv6. Зазвичай доступ до інтернет працює чудово і без IPv6.</p>\n<p><strong>Якщо не обрано</strong>, IPv6 не буде відключено.</p>\n<p><strong>Ця опція недоступна</strong>, коли використовується підключення 'tap', адже його не можна примусово увімкнути для даного типу підключення.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Якщо позначено</strong>. IPv6 буде дозволено.</p>\n<p><strong>Якщо не позначено</strong>, IPv6 не буде дозволено.</p>\n<p>Деактивування IPv6 часто є рекомендованим, оскільки більшість конфігурацій VPN не захищають від витоків інформації, спричинених використанням IPv6. Зазвичай доступ до Інтернет нормально працює і без IPv6.</p>\n<p><strong>Ця опція деактивована</strong>для типів конфігурації Tun.</p>";
 
@@ -2286,9 +2276,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Якщо відмічено</strong>, Tunnelblick вимагатиме авторизацію адміністратора компʼютера для оновлень.</p><p><strong>Якщо не відмічено</strong>, звичайні користувачі зможуть оновлювати Tunnelblick.</p><p><strong>Примітка: Для зміни цього налаштування знадобиться авторизація адміністратора.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Якщо позначено</strong>, Tunnelblick буде відслідковувати і реагувати на зміни в налаштуваннях мережі (наприклад, зміни, спричинені оновленням DHCP або зміною активного підключення до Інтернет) з метою збереження підключення VPN. Стандартний набір дій Tunnelblick у випадках зміни налаштувань мережі здебільшого добре справляється з завданням, але ви можете вказати додадковий набір дій у вкладці \"Поки підключення активне\" вікна налаштувань \"Додатково\".</p>\n<p><strong>Якщо не позначено</strong>, Tunnelblick ігноруватиме зміни налаштувань мережі.</p>\n<p><strong>Ця опція недоступна</strong>, коли параметр 'Налаштування DNS/WINS' налаштовано не на 'Встановлювати сервер імен (3.1)'.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Коли відмічено</strong>, при утриманні курсору над іконкою Tunnelblick будуть показані вікна статусу VPN усіх 'активних' конфігурацій.</p><p>'Активними' вважаються конфігурації, з якими було з'єднано з моменту запуску Tunnelblick.</p><p><strong>Цю опцію відключено</strong>, якщо вище вибрано 'Ніколи не показувати'.</p>";
 
@@ -2306,9 +2293,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Коли відмічено</strong>, всі конфигурації будуть використовувати однакові ім'я користувача, пароль та/або приватний ключ.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>Коли відмічено</strong>, всі мережеві інтерфейси окрім первинного будуть заборонені при активному VPN.</p>\n<p>Це рекомендується, так як Tunnelblick встановлює DNS тільки для первинного мережевого інтерфейсу.</p>\n<p><strong>Коли не відмічено</strong>, вторинні мережеві інтерфейси не відключені.</p>\n<p><strong>Налаштування не доступне</strong> під час підключень типу Tap і коли не використовується 'Встановити сервер імен'.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Коли відмічено</strong>, конфігурації, що збережені в папках, показані в підменю меню Tunnelblick.</p>\n<p><strong>Коли не відмічено</strong>, конфігурації, що збережені в папках, показані безпосередньо в меню Tunnelblick.</p>";

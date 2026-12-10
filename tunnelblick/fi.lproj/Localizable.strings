@@ -1687,9 +1687,6 @@
 "The passphrase was not accepted." = "Salasanaa ei hyväksytty.";
 
 /* Window text */
-"The private configuration has never been secured, so you cannot revert to the secured (shadow) copy." = "Yksityistä konfiguraatiota ei ole varmistettu koskaan, joten et voi palauttaa varmistettua (varjo)kopiota.";
-
-/* Window text */
 "The sample configuration folder has been created on your Desktop, and the OpenVPN configuration file has been opened in TextEdit so you can modify the file for your VPN setup.\n\nWhen you have finished editing the OpenVPN configuration file and saved the changes, please\n\n1. Move or copy any key or certificate files associated with the configuration into the 'Sample Tunnelblick VPN Configuration' folder on your Desktop.\n\n(This folder has been opened in a Finder window so you can drag the files to it.)\n\n2. Change the name of the configuration file to a name of your choice (do not change the file's extension). This will be the name that Tunnelblick uses for the configuration.\n\n3. To install the configuration, drag the configuration file and drop it on the Tunnelblick icon in the menu bar or on the list of configurations in the 'Configurations' tab of the 'VPN Details' window." = "Työpöydällesi on luotu hakemisto konfiguraatiotiedostoja varten, ja OpenVPN asetukset on avattu TextEdit -ohjelmaan jotta voit muokata tietoja VPN yhteyttäsi varten.\n\nKun olet saanut OpenVPN konfiguraatiotiedoston muokkauksen valmiiksi ja tallentanut muutokset, huolehdithan vielä seuraavat asiat kiitos.\n\n1. Siirrä tai kopioi asetuksiisi liittyvät avaimet tai sertifikaatit yhdessä konfiguraatiotiedoston kanssa työpöydällesi jo valmiiksi luotuun 'Sample Tunnelblick VPN Configuration' hakemistoon.\n\n(Tämä hakemisto on avattu Finder ikkunaan jotta voit raahata tiedostot siihen.)\n\n2. Vaihda konfiguraatiotiedoston nimi haluamaksesi (älä vaihda tiedostopäätettä). Tunnelblick käyttää tiedoston nimeä asetuksiinsa.\n\n3. Asetustesi käyttöönottoa varten raahaa konfiguraatiotiedosto ja pudota se Tunnelblick ikonin päälle menurivillä tai konfiguraatiolistaan 'VPN-yksityiskohdat' ikkunan 'Konfiguraatiot' välilehdellä.";
 
 /* Window text */
@@ -2049,9 +2046,6 @@
 /* Window text */
 "Warning: One or more settings could not be copied. See the Console Log for details." = "Varoitus: Yksi tai useampia asetuksia ei voitu kopioida. Katso lokista tarkempaa tietoa.";
 
-/* Window text */
-"Warning: One or more settings could not be duplicated. See the Console Log for details." = "Varoitus: Yksi tai useampaa asetusta ei voitu monistaa. Katso lokista tarkempaa tietoa.";
-
 /* Window text. The %@ will be replaced with a list of the names of configurations, one per line */
 "Warning: The following configurations, which should connect when the computer starts, are not connected:\n\n%@\n" = "Varoitus: Seuraavat yhteysmääritykset, jotka yhdistetään automaattisesti laitteen käynnistyessä, eivät ole yhdistetty:\n\n%@\n";
 
@@ -2246,10 +2240,6 @@
 /* HTML window text\nThe two %@ are descriptions of Tunnelblick versions (e.g. '4.0.1 (build 5971)' */
 "<p><strong>Tunnelblick %@ is now available – you have %@.</strong></p>\n\n" = "<p><strong>Tunnelblick %1$@ on nyt saatavilla – sinulla on %2$@.</strong></p>\n\n";
 
-
-/* HTML info for the 'Disable IPv6 (tun only)' checkbox. */
-"<p><strong>When checked</strong>, IPv6 will be disabled unless the OpenVPN server is being accessed via an IPv6 address.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>When not checked</strong>, IPv6 will not be disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection because it cannot be enforced on a 'tap' connection.</p>" = "<p><strong>Kun valittu</strong>, IPv6 on pois käytöstä, kunnes OpenVPN palveluun otetaan yhteyttä IPv6 osoitteella.</p>\n<p>IPv6 poistaminen käytöstä on suositeltavaa, koska useat VPN kokoonpanot eivät turvaa tietovuodoilta käytettäessä IPv6 yhteyksiä. Useimmat Internet yhteydet toimivat hyvin myös ilman IPv6.</p>\n<p><strong>Kun ei valittu</strong>, IPv6 ei ole poistettu käytöstä.</p>\n<p><strong>Tämä valinta ei ole käytössä</strong>, kun käytetään 'tap' yhteyttä, koska tätä ei voida pakottaa 'tap' yhteyksillä.</p>";
-
 /* HTML info for the 'Enable IPv6 (tap only)' checkbox. */
 "<p><strong>When checked</strong>, IPv6 will be enabled.</p>\n<p><strong>When not checked</strong>, IPv6 will not be enabled.</p>\n<p>Disabling IPv6 is often recommended because many VPN configurations do not guard against information leaks caused by the use of IPv6. Most Internet access works fine without IPv6.</p>\n<p><strong>This checkbox is disabled</strong> for Tun configurations.</p>" = "<p><strong>Kun valittu</strong>, IPv6 otetaan käyttöön.</p>\n<p><strong>Kun ei valittu</strong>, IPv6:ta ei oteta käyttöön.</p>\n<p>IPv6:n ottaminen pois käytöstä on usein suositeltavaa, koska monet VPN-konfiguraatiot eivät suojaa IPv6:n käytön aiheuttamilta informaatiovuodoilta. Useimmat Internet-yhteydet toimivat hyvin ilman IPv6:ta.</p>\n<p><strong>Tämä valinta on pois käytöstä</strong> Tun-konfiguraatioilla.</p>";
 
@@ -2286,9 +2276,6 @@
 /* HTML info for the 'Require administrator authorization to update' checkbox. */
 "<p><strong>When checked</strong>, Tunnelblick will require a computer adminstrator's authorization to update Tunnelblick.</p><p><strong>When not checked</strong>, a standard user will be allowed to update Tunnelblick.</p><p><strong>Note: A computer administrator's authorization is required to change this setting.</strong></p>" = "<p><strong>Kun valittu</strong>, Tunnelblick vaatii tietokoneen järjestelmänvalvojan valtuutuksen päivitykseen.</p><p><strong>Kun ei valittu</strong>, standardikäyttäjä ei pysty päivittämään Tunnelblickiä.</p><p><strong>Huomaa: tietokoneen järjestelmänvalvojan valtuutus tarvitaan tämän asetuksen muuttamiseen.</strong></p>";
 
-/* HTML info for the 'Monitor network settings' checkbox. */
-"<p><strong>When checked</strong>, Tunnelblick will watch for and react to changes in network settings (for example, changes caused by DHCP renewals or switching Internet connections) to attempt to keep the VPN connected. Tunnelblick's default actions when network settings change usually work well, but you may specify different actions on the 'While Connected' tab of the 'Advanced' settings window.</p>\n<p><strong>When not checked</strong>, Tunnelblick will ignore network changes.</p>\n<p><strong>This checkbox is disabled</strong> when 'Set DNS/WINS' is not set to 'Set nameserver' or 'Set nameserver (3.1)'.</p>" = "<p><strong>Kun valittu</strong>, Tunnelblick vahtii muutoksia verkkoasetuksissa ja reagoi niihin (esimerkiksi, DHCP-uudistamisten tai Internet-yhteyksien vaihtamisen aiheuttamat muutokset) pitääkseen VPN-yhteyden kytkettynä. Tunnelblickin oletustoiminnat, kun verkkoasetukset muuttuvat, toimivat yleensä hyvin, mutta voit määrittää eri toimintoja välilehdellä 'Kun kytketty' 'Lisäasetukset'-ikkunassa.</p>\n<p><strong>Kun ei valittu</strong>, Tunnelblick will jättää verkkomuutokset huomiotta.</p>\n<p><strong>Tämä valintalaatikko on poistettu käytöstä</strong> kun 'Aseta DNS/WINS'-asetus on 'Aseta nimipalvelin' or 'Aseta nimipalvelin (3.1)'.</p>";
-
 /* HTML info for the 'Show the VPN status window when the pointer is over the Tunnelblick icon' checkbox. */
 "<p><strong>When checked</strong>, VPN status windows for all 'active' configurations are displayed when the pointer is over the Tunnelblick icon.</p><p>'Active' configurations are configurations that you have attempted to connect since Tunnelblick was launched.</p><p><strong>This checkbox is disabled</strong> when 'Never Show' is selected above.</p>" = "<p><strong>Kun valittu</strong>, VPN tilanne ikkuna kaikille 'aktiivisille' asetuksille näytetään, kun hiiren osoitin viedään Tunnelblick kuvakkeen päälle.</p><p>'Aktiiviset' asetukset ovat niitä joihin olet yrittänyt yhdistää Tunnelblick:in käynnistymisen jälkeen.</p><p><strong>Tämä valinta on estetty,</strong> kun 'Älä Näytä Koskaan' on valittuna ylempänä.</p>";
 
@@ -2306,9 +2293,6 @@
 
 /* HTML info for the 'All configurations use ___ credentials' checkbox. */
 "<p><strong>When checked</strong>, all configurations will share the same username, password, and/or private key.</p>\n" = "<p><strong>Kun valittu</strong>, kaikki asetukset jakavat saman käyttäjänimen, salasanan, ja/tai yksityisen avaimen.</p>\n";
-
-/* HTML info for the 'Disable secondary network interfaces' checkbox.\n\n */
-"<p><strong>When checked</strong>, all network interfaces except the primary interface will be disabled while the VPN is active.</p>\n<p>This is recommended because Tunnelblick sets up DNS only on the primary network interface.</p>\n<p><strong>When not checked</strong>, secondary network interfaces are not disabled.</p>\n<p><strong>This checkbox is disabled</strong> when using a 'tap' connection and when not using 'Set nameserver'.</p>" = "<p><strong>Kun valittu</strong>, kaikki verkkoyhteydet paitsi ensisijainen yhteys poistetaan käytöstä, kun VPN yhteys on käytössä.</p>\n<p>Tämä on suositeltavaa, koska Tunnelblick asettaa DNS asetukset ainostaan ensisijaiselle verkkoyhteydelle.</p>\n<p><strong>Mikäli ei ole valittuna</strong>, toissijaista verkkoyhteyttä ei poisteta käytöstä.</p>\n<p><strong>Tämä valinta ei ole käytettävissä</strong> mikäli käytetään 'tap' yhteystapaa ja ei ole käytössä 'Aseta nimipalvelimet'.</p>";
 
 /* HTML info for the 'Display connection submenus' checkbox. */
 "<p><strong>When checked</strong>, configurations that are inside folders are shown in submenus of the Tunnelblick menu.</p>\n<p><strong>When not checked</strong>, configurations that are inside folders are shown in the Tunnelblick menu.</p>" = "<p><strong>Kun valittu</strong>, kansion sisällä olevat asetukset näytetään Tunnelblick:in alivalikossa.</p>\n<p><strong>Kun ei valittu</strong>, kansion sisällä olevat asetukset näytetään Tunnelblick:in päävalikossa.</p>";
