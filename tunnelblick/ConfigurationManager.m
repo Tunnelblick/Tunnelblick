@@ -5898,8 +5898,13 @@ done:
         NSString * sourceDisplayName = displayNameFromPath(sourcePath);
         NSString * targetDisplayName = displayNameFromPath(targetPath);
         if (  ! [self moveOrCopyCredentialsAndSettingsFrom: sourceDisplayName to: targetDisplayName moveNotCopy: moveNotCopy]  ) {
-            TBShowAlertWindow(NSLocalizedString(@"Warning", @"Window title"),
-                              NSLocalizedString(@"Warning: One or more settings could not be copied. See the Console Log for details.", @"Window text"));
+            if (  moveNotCopy  ) {
+                TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                                  NSLocalizedString(@"Warning: One or more settings could not be moved. See the Console Log for details.", @"Window text"));
+            } else {
+                TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                                  NSLocalizedString(@"Warning: One or more settings could not be copied. See the Console Log for details.", @"Window text"));
+            }
             [result appendString: @"/"];
         }
     } else {
