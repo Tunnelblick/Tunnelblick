@@ -709,34 +709,16 @@ static BOOL firstTimeShowingWindow = TRUE;
     NSArray * content = [connection modifyNameserverOptionList];
     [[configurationsPrefsView setNameserverArrayController] setContent: content];
     
-    // Select the appropriate Set nameserver entry
-    NSString * key = [[connection displayName] stringByAppendingString: @"useDNS"];
-
     unsigned arrayCount = [[[configurationsPrefsView setNameserverArrayController] content] count];
     if (  (arrayCount - 1) > MAX_SET_DNS_WINS_INDEX) {
         NSLog(@"MAX_SET_DNS_WINS_INDEX = %u but there are %u entries in the array", (unsigned)MAX_SET_DNS_WINS_INDEX, arrayCount);
         [gMC terminateBecause: terminatingBecauseOfError];
     }
     
-    NSInteger ix = [gTbDefaults unsignedIntForKey: key
-                                default: 1
-                                    min: 0
-                                    max: MAX_SET_DNS_WINS_INDEX];
-
-    // If the OpenVPN configuration includes dns-updown force, set Set DNS/WINS to "Set nameserver (OpenVPN)" unless it is set to "Do not set nameserver"
-    if (   (ix != USEDNS_DO_NOT_SET_NAMESERVER)
-        && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
-        ConfigurationParser * parser = [ConfigurationParser parsedConfigurationForConnection: connection];
-        if (   parser.containsDnsUpdownForce
-            && ( ! parser.containsDnsUpdownCommand)  ) {
-            ix = USEDNS_SET_NAMESERVER_OPENVPN;
-            NSLog(@"Set DNS/WINS to 'Set nameserver (OpenVPN)' because dns-updown force appears in the OpenVPN configuration file");
-            [gTbDefaults setObject: @USEDNS_SET_NAMESERVER_OPENVPN forKey: key];
-        }
-    }
-
+    NSUInteger ix = [connection useDNSStatus];
     [[configurationsPrefsView setNameserverPopUpButton] selectItemAtIndex: ix];
     [self setSelectedSetNameserverIndexDirect: [NSNumber numberWithInteger: ix]];
+    NSString * key = [[connection displayName] stringByAppendingString: @"useDNS"];
     [[configurationsPrefsView setNameserverPopUpButton] setEnabled: [gTbDefaults canChangeValueForKey: key]];
     [settingsSheetWindowController setupSettingsFromPreferences];
 }

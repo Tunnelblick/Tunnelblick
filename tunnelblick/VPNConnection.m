@@ -32,6 +32,7 @@
 #import "AlertWindowController.h"
 #import "AuthAgent.h"
 #import "ConfigurationManager.h"
+#import "ConfigurationParser.h"
 #import "KeyChain.h"
 #import "LogDisplay.h"
 #import "MenuController.h"
@@ -5783,12 +5784,28 @@ static pthread_mutex_t lastStateMutex = PTHREAD_MUTEX_INITIALIZER;
 
 -(int) useDNSStatus {
 
-	NSString * key = [[self displayName] stringByAppendingString:@"useDNS"];
+    // Get the appropriate Set nameserver index
+
+	NSString * key = [self.displayName stringByAppendingString:@"useDNS"];
 	unsigned ix = [gTbDefaults unsignedIntForKey: key
                                          default: 1
                                              min: 0
                                              max: MAX_SET_DNS_WINS_INDEX];
-    return (int)ix;
+
+    // If the OpenVPN configuration includes dns-updown force
+    // Then set Set DNS/WINS to "Set nameserver (OpenVPN)" unless it is set to "Do not set nameserver"
+    if (   (ix != USEDNS_DO_NOT_SET_NAMESERVER)
+        && (ix != USEDNS_SET_NAMESERVER_OPENVPN)  ) {
+        ConfigurationParser * parser = [ConfigurationParser parsedConfigurationForConnection: self];
+        if (   parser.containsDnsUpdownForce
+            && ( ! parser.containsDnsUpdownCommand)  ) {
+            ix = USEDNS_SET_NAMESERVER_OPENVPN;
+            NSLog(@"Set DNS/WINS to 'Set nameserver (OpenVPN)' because dns-updown force appears in the OpenVPN configuration file");
+            [gTbDefaults setObject: @USEDNS_SET_NAMESERVER_OPENVPN forKey: key];
+        }
+    }
+
+    return ix;
 }
 
 -(NSArray *) modifyNameserverOptionList {
