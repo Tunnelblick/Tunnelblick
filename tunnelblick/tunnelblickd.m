@@ -1034,7 +1034,7 @@ static BOOL configurationExists(NSString * name,
             break;
 
         case CFG_LOC_SHARED:
-            prefix = [L_AS_T_SHARED stringByAppendingPathComponent: L_AS_T_USERS];
+            prefix = L_AS_T_SHARED;
             break;
 
         default:
