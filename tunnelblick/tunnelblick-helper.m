@@ -3988,8 +3988,7 @@ static BOOL configNameIsAcceptable(NSString *  cfgName,
         for (  NSUInteger i = 0; i < cfgName.length; i++  ) {
             unichar c = [cfgName characterAtIndex: i];
             if (   (c < 0x0020)
-                || (c == 0x007F)
-                || (c > 0x00FF)  ) {
+                || (c == 0x007F)  ) {
                 reason = @"Configuration name contains a prohibited character\n";
                 break;
             }
