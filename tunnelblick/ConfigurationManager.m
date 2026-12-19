@@ -2402,6 +2402,10 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
         return TRUE;
     }
 
+    if (  installerResult == 1  ) {
+        return FALSE;
+    }
+
     if (  ! moveInstead  ) {
         NSLog(@"Could not copy configuration file %@ to %@", sourcePath, targetPath);
         if (  warn  ) {
