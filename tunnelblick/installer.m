@@ -2381,13 +2381,8 @@ static void copyOrMoveOneFolderOrTblk(NSString * sourcePath, NSString * targetPa
         if (   (   [sourcePath isEqualToString: APPLICATIONS_TB_APP]
                 && [targetPath isEqualToString: @"/Library/Application Support/Tunnelblick/Tunnelblick-old.app"] )
             || [targetPath isEqualToString: APPLICATIONS_TB_APP]  ) {
-            if (  ! [gFileMgr tbRemovePathIfItExists: targetPath] ) {
-                Log(@"Error deleting '%@' before copying to it", targetPath);
-                errorExit();
-            }
-            NSError * err = nil;
-            if (  ! [gFileMgr copyItemAtPath: sourcePath toPath: targetPath error: &err] ) {
-                Log(@"Error copying '%@' to '%@': %@", sourcePath, targetPath, err);
+            if (  ! [gFileMgr tbReplaceItemAtPath: targetPath withCopyOfItemAtPath: sourcePath]  ) {
+                Log(@"Error replacing '%@' with a copy of '%@'", targetPath, sourcePath);
                 errorExit();
             }
 
