@@ -1442,28 +1442,43 @@ static void setupLaunchDaemon(void) {
 
     // If we are reloading the LaunchDaemon, we make sure it is up-to-date by copying its .plist into /Library/LaunchDaemons
 
-    // Install or replace the tunnelblickd .plist in /Library/LaunchDaemons
-    BOOL hadExistingPlist = [gFileMgr fileExistsAtPath: TUNNELBLICKD_PLIST_PATH];
+    // Install or replace the tunnelblickd .plist in /Library/LaunchDaemons.
+    // Write to dest.new and rename() over dest so a failed write leaves the previous plist.
+    NSString * destPath = TUNNELBLICKD_PLIST_PATH;
+    NSString * tempPath = [destPath stringByAppendingString: @".new"];
+    BOOL hadExistingPlist = [gFileMgr fileExistsAtPath: destPath];
     NSDictionary * newPlistContents = tunnelblickdPlistDictionaryToUse();
     if (  ! newPlistContents  ) {
         Log(@"Unable to get a model for tunnelblickd.plist");
         errorExit();
     }
     if (  hadExistingPlist  ) {
-        securelyDeleteItem(TUNNELBLICKD_PLIST_PATH);
-    }
-    if (  [newPlistContents writeToFile: TUNNELBLICKD_PLIST_PATH atomically: YES] ) {
-        if (  ! checkSetOwnership(TUNNELBLICKD_PLIST_PATH, NO, 0, 0)  ) {
-            errorExit();
-        }
-        if (  ! checkSetPermissions(TUNNELBLICKD_PLIST_PATH, PERMS_SECURED_READABLE, YES)  ) {
-            errorExit();
-        }
-        Log(@"%@ %@", (hadExistingPlist ? @"Replaced" : @"Installed"), TUNNELBLICKD_PLIST_PATH);
+        errorExitIfNotAnAbsolutePathOrAnySymlinkOrDotDotInPath(destPath);
+        makeUnlockedAtPath(destPath);
     } else {
-        Log(@"Unable to create %@", TUNNELBLICKD_PLIST_PATH);
+        errorExitIfNotAnAbsolutePathOrAnySymlinkOrDotDotInPath([destPath stringByDeletingLastPathComponent]);
+    }
+    if (  [gFileMgr fileExistsAtPath: tempPath]  ) {
+        securelyDeleteItem(tempPath);
+    }
+    if (  ! [newPlistContents writeToFile: tempPath atomically: YES]  ) {
+        Log(@"Unable to create %@", tempPath);
         errorExit();
     }
+    if (  ! checkSetOwnership(tempPath, NO, 0, 0)  )  {
+        securelyDeleteItem(tempPath);
+        errorExit();
+    }
+    if (  ! checkSetPermissions(tempPath, PERMS_SECURED_READABLE, YES)  )  {
+        securelyDeleteItem(tempPath);
+        errorExit();
+    }
+    if (  0 != rename([tempPath fileSystemRepresentation], [destPath fileSystemRepresentation])  ) {
+        Log(@"Unable to replace %@ with %@; error was %d: '%s'", destPath, tempPath, errno, strerror(errno));
+        securelyDeleteItem(tempPath);
+        errorExit();
+    }
+    Log(@"%@ %@", (hadExistingPlist ? @"Replaced" : @"Installed"), destPath);
 
     // Load the new launch daemon so it is used immediately, even before the next system start
     // And save hashes of the tunnelblickd program and it's .plist, so we can detect when they need to be updated
