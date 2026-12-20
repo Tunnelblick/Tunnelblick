@@ -33,6 +33,7 @@
 #import <sys/stat.h>
 #import <sys/types.h>
 #import <sys/un.h>
+#import <time.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <SystemConfiguration/SCNetworkReachability.h>
 
@@ -1663,7 +1664,8 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
     }
 
     // Receive from the socket until we receive a \0
-    // Must receive all data within 30 seconds or we assume tunnelblickd is not responding properly and abort
+    // Must receive all data within 30 seconds or we assume tunnelblickd is not responding properly and abort.
+    // Time this with CLOCK_UPTIME_RAW so a backward wall-clock step does not extend the wait.
 
     // Set the socket to use non-blocking I/O (but we've already done the output, so we're really just doing non-blocking input)
     if (  -1 == fcntl(sockfd, F_SETFL,  O_NONBLOCK)  ) {
@@ -1675,10 +1677,10 @@ OSStatus runTunnelblickd(NSString * command, NSString ** stdoutString, NSString 
     NSMutableData * data = [NSMutableData dataWithCapacity: 4096];
     BOOL foundZeroByte = FALSE;
 
-    NSDate * timeoutDate = [NSDate dateWithTimeIntervalSinceNow: 30.0];
+    uint64_t deadlineNS = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) + 30ull * NSEC_PER_SEC;
     useconds_t sleepTimeMicroseconds = 10000;    // First sleep is 0.10 seconds; each sleep thereafter will be doubled, up to 5.0 seconds
 
-    while (  [(NSDate *)[NSDate date] compare: timeoutDate] == NSOrderedAscending  ) {
+    while (  clock_gettime_nsec_np(CLOCK_UPTIME_RAW) < deadlineNS  ) {
         bzero((char *)buffer, DAEMON_RESPONSE_BUFFER_SIZE);
         n = read(sockfd, (char *)buffer, DAEMON_RESPONSE_BUFFER_SIZE - 1); // - 1 so we can zero the byte after what's been received
         if (   (n < 0)
