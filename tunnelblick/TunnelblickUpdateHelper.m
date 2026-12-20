@@ -198,9 +198,12 @@ static pid_t waitUntilNoProcessWithProcessID(pid_t pid, NSString * name, BOOL se
 
     appendLog([NSString stringWithFormat: @"Waiting for process %u ('%@') to finish", pid, name]);
 
-    NSDate * deadline = [NSDate dateWithTimeIntervalSinceNow: 60.0];
+    // Cap with nowAbsoluteNanoseconds so a backward wall-clock step does not extend the wait.
+    uint64_t startTimeNanoseconds = nowAbsoluteNanoseconds();
+    uint64_t timeoutNanoseconds = (uint64_t)(60.0 * 1.0e9);
+    uint64_t endTimeNanoseconds = startTimeNanoseconds + timeoutNanoseconds;
     while (  0 == kill(pid, 0)  ) {
-        if (  [[NSDate date] compare: deadline] != NSOrderedAscending  ) {
+        if (  nowAbsoluteNanoseconds() > endTimeNanoseconds  ) {
             appendLog([NSString stringWithFormat: @"Timed out waiting for process %u ('%@') to finish", pid, name]);
             errorExit();
         }

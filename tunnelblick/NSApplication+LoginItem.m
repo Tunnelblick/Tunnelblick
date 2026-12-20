@@ -543,6 +543,9 @@ struct authorizedDoneData {
     // succeeded or failed.
 
     time_t epochTimeAtStart = time(NULL);
+    uint64_t startTimeNanoseconds = nowAbsoluteNanoseconds();
+    uint64_t timeoutNanoseconds = (uint64_t)(30.0 * 1.0e9);
+    uint64_t endTimeNanoseconds = startTimeNanoseconds + timeoutNanoseconds;
 
     // Wait to start the tool until it is later than epochTimeAtStart
     // That way we know that the time the tool finishes will be > epochTimeAtStart
@@ -555,11 +558,13 @@ struct authorizedDoneData {
     }
     
     // Wait for up to about 30 seconds for the program to finish -- sleeping .05 seconds first, then .1, .2, .4, .8, .8, .8... seconds between tries as a cheap and easy throttling mechanism for a heavily loaded computer
+    // Cap with nowAbsoluteNanoseconds so a backward wall-clock step does not extend the wait.
+    // The done-file still stores time(NULL); that handshake stays on wall-clock.
     
     useconds_t sleepTimeMicroseconds = (ONE_TENTH_OF_A_SECOND_IN_MICROSECONDS / 2); // First sleep time is 0.050 seconds
     for (;;) {
         
-        if (  time(NULL) > (epochTimeAtStart + 30)  ) {
+        if (  nowAbsoluteNanoseconds() > endTimeNanoseconds  ) {
             break;
         }
         

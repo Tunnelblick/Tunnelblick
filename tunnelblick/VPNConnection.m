@@ -3416,13 +3416,15 @@ static pthread_mutex_t areDisconnectingMutex = PTHREAD_MUTEX_INITIALIZER;
         }
     }
 
-    NSDate * terminateTime = [NSDate dateWithTimeIntervalSinceNow: 60.0];
+    uint64_t startTimeNanoseconds = nowAbsoluteNanoseconds();
+    uint64_t timeoutNanoseconds = (uint64_t)(60.0 * 1.0e9);
+    uint64_t endTimeNanoseconds = startTimeNanoseconds + timeoutNanoseconds;
 
     while (  ! disconnectionComplete  ) {
         if (  [self isDisconnected]  ) {
             return YES;
         }
-        if (  [terminateTime compare: [NSDate date]] == NSOrderedAscending  ) {
+        if (  nowAbsoluteNanoseconds() > endTimeNanoseconds  ) {
             NSLog(@"waitUntilDisconnected: timeout waiting for '%@' (pid = %ld)", [self displayName], (long) pid);
             return NO;
         }
@@ -3619,10 +3621,12 @@ static pthread_mutex_t lastStateMutex = PTHREAD_MUTEX_INITIALIZER;
 -(void) waitUntilCompletelyDisconnected {
 
     // 60s cap; on the main thread run the loop so socket callbacks can finish
-    NSDate * terminateTime = [NSDate dateWithTimeIntervalSinceNow: 60.0];
+    uint64_t startTimeNanoseconds = nowAbsoluteNanoseconds();
+    uint64_t timeoutNanoseconds = (uint64_t)(60.0 * 1.0e9);
+    uint64_t endTimeNanoseconds = startTimeNanoseconds + timeoutNanoseconds;
 
     while (  ! completelyDisconnected  ) {
-        if (  [terminateTime compare: [NSDate date]] == NSOrderedAscending  ) {
+        if (  nowAbsoluteNanoseconds() > endTimeNanoseconds  ) {
             NSLog(@"waitUntilCompletelyDisconnected: timeout waiting for '%@'", [self displayName]);
             return;
         }
