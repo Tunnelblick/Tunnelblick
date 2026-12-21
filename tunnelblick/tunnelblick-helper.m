@@ -3881,7 +3881,10 @@ static int startVPN(NSString * configFile,
             NSString * host = [feedURL host];
             if (  host  ) {
 
-                NSDate * timeoutDate = [NSDate dateWithTimeIntervalSinceNow: 30.0];
+                // Cap with nowAbsoluteNanoseconds so a backward wall-clock step does not extend the wait.
+                uint64_t startTimeNanoseconds = nowAbsoluteNanoseconds();
+                uint64_t timeoutNanoseconds = (uint64_t)(30.0 * 1.0e9);
+                uint64_t endTimeNanoseconds = startTimeNanoseconds + timeoutNanoseconds;
                 do {
                     SCNetworkReachabilityRef target = SCNetworkReachabilityCreateWithName(NULL, [host UTF8String]);
                     SCNetworkReachabilityFlags flags = 0;
@@ -3896,8 +3899,7 @@ static int startVPN(NSString * configFile,
                         Log(@"The Internet (host '%@') is reachable; flags = 0x%lx", host, (unsigned long)flags);
                         break;
                     }
-                    NSDate * now = [NSDate date];
-                    if (  [now compare: timeoutDate] == NSOrderedDescending  ) {
+                    if (  nowAbsoluteNanoseconds() > endTimeNanoseconds  ) {
                         Log(@"Timed out waiting for the Internet to be reachable");
                         break;
                     }
