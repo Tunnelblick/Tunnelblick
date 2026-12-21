@@ -1662,6 +1662,8 @@ TBPROPERTY(          NSMutableArray *,         messagesIfConnectionFails,       
 
 -(void) finishMakingConnection: (NSDictionary *) dict {
 
+    // A connection that proceeds after a network wait needs normal disconnect cleanup.
+    wereWaitingForNetworkAvailability = FALSE;
 
     TBLog(@"DB-CD", @"finishMakingConnection: %@", dict)
 
