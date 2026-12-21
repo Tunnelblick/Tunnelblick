@@ -250,6 +250,7 @@ enum ActiveInactiveState {
 -(BOOL)				askAndMaybeReenableNetworkAccessTryingToConnect;
 -(void)             recreateMenu;
 -(void)             recreateMainMenuClearCache:				(BOOL)				clearCache;
+-(void)             popupStatusItemMenu;
 -(void)             changedDisplayConnectionTimersSettings;
 -(void)             checkForUpdates:                        (nonnull id)                sender;
 -(BOOL)             cleanup;

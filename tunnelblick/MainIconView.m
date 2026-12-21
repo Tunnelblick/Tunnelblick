@@ -29,10 +29,50 @@ extern MenuController * gMC;
 extern BOOL              gShuttingDownWorkspace;
 extern TBUserDefaults * gTbDefaults;
 
+@interface MainIconView()
+
+-(void) toggleFirstConfiguration;
+-(void) performIconClickOnMainThreadSecondary: (BOOL) secondaryClick;
+
+@end
+
 @implementation MainIconView
 
 // *******************************************************************************************
 // General Methods
+
+-(void) toggleFirstConfiguration {
+
+    // Connect or disconnect the first configuration (sorted by display name).
+    NSDictionary * dict = gMC.myVPNConnectionDictionary;
+    NSArray * arr =  dict.allKeys;
+    if (  arr.count > 0  ) {
+        arr = [arr sortedArrayUsingComparator: ^NSComparisonResult(NSString * string1, NSString * string2) { return [string1 compare: string2]; }];
+        VPNConnection * connection = [dict objectForKey: arr.firstObject];
+        if (  connection.isDisconnected  ) {
+            [connection connectUserKnows: @YES];
+        } else if (  connection.isConnected  ) {
+            [connection startDisconnectingUserKnows: @YES];
+        } // else ignore because configuration is connecting or disconnecting already
+    }
+}
+
+-(void) performIconClickOnMainThreadSecondary: (BOOL) secondaryClick {
+
+    // secondaryClick is YES for right-click or Control-click.
+    // Default: left-click opens the menu; secondary click toggles the first configuration.
+    // menuBarIconLeftClickConnects swaps those two actions.
+
+    BOOL leftClickConnects = [gTbDefaults boolForKey: @"menuBarIconLeftClickConnects"];
+    BOOL shouldConnect = (  leftClickConnects
+                          ? ! secondaryClick
+                          :   secondaryClick);
+    if (  shouldConnect  ) {
+        [self toggleFirstConfiguration];
+    } else {
+        [gMC popupStatusItemMenu];
+    }
+}
 
 -(void) mouseDownMainThread: (NSEvent *) theEvent {
 
@@ -46,42 +86,24 @@ extern TBUserDefaults * gTbDefaults;
 
         // Option-Click
         [gMC openPreferencesWindow: self];
-
-    } else if (  theEvent.modifierFlags & NSEventModifierFlagControl  ) {
-
-        // Control-Click
-        [self rightMouseDownMainThread: theEvent]; // Connect or disconnect the first configuration
-
-    } else {
-
-        // Click:
-        [gMC recreateMainMenuClearCache: NO];
-        NSStatusItem * statusI = [gMC statusItem];
-        NSMenu       * menu    = [gMC myVPNMenu];
-        [statusI popUpStatusItemMenu: menu];
+        return;
     }
+
+    BOOL controlClick = (theEvent.modifierFlags & NSEventModifierFlagControl) != 0;
+    [self performIconClickOnMainThreadSecondary: controlClick];
 }
 
 -(void) rightMouseDownMainThread: (NSEvent *) theEvent {
 
     // Invoked in the main thread only
 
+    (void) theEvent;
+
     if (  gShuttingDownWorkspace  ) {
         return;
     }
 
-    // Right-Click: Connect or disconnect the first configuration
-    NSDictionary * dict = gMC.myVPNConnectionDictionary;
-    NSArray * arr =  dict.allKeys;
-    if (  arr.count > 0  ) {
-        arr = [arr sortedArrayUsingComparator: ^NSComparisonResult(NSString * string1, NSString * string2) { return [string1 compare: string2]; }];
-        VPNConnection * connection = [dict objectForKey: arr.firstObject];
-        if (  connection.isDisconnected  ) {
-            [connection connectUserKnows: @YES];
-        } else if (  connection.isConnected  ) {
-            [connection startDisconnectingUserKnows: @YES];
-        } // else ignore because configuration is connecting or disconnecting already
-    }
+    [self performIconClickOnMainThreadSecondary: YES];
 }
 
 -(void) removeTrackingRectangle {

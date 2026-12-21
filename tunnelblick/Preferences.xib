@@ -1068,7 +1068,19 @@
                     </buttonCell>
                     <connections>
                         <action selector="appearanceDisplayConnectAndDisconnectPrefixesCheckboxWasClicked:" target="-2" id="dlA-Ep-Z94"/>
-                        <outlet property="nextKeyView" destination="52" id="BNu-CQ-OPe"/>
+                        <outlet property="nextKeyView" destination="Lc1-ic-btn" id="BNu-CQ-OPe"/>
+                    </connections>
+                </button>
+                <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Lc1-ic-btn" customClass="TBButton">
+                    <rect key="frame" x="306" y="253" width="597" height="18"/>
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    <buttonCell key="cell" type="check" title="Left-click..." bezelStyle="regularSquare" imagePosition="left" alignment="left" inset="2" id="Lc1-ic-cel">
+                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="appearanceMenuBarIconLeftClickConnectsCheckboxWasClicked:" target="-2" id="Lc1-ic-act"/>
+                        <outlet property="nextKeyView" destination="812" id="Lc1-ic-nxt"/>
                     </connections>
                 </button>
                 <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="811">
@@ -1203,6 +1215,7 @@
                 <outlet property="appearanceConnectionWindowScreenArrayController" destination="1190" id="1201"/>
                 <outlet property="appearanceConnectionWindowScreenButton" destination="1177" id="1188"/>
                 <outlet property="appearanceDisplayConnectAndDisconnectPrefixesCheckbox" destination="e6k-4g-eTy" id="mqd-NA-2j2"/>
+                <outlet property="appearanceMenuBarIconLeftClickConnectsCheckbox" destination="Lc1-ic-btn" id="Lc1-ic-out"/>
                 <outlet property="appearanceDisplayConnectedIndicatorCheckbox" destination="Oti-ek-vag" id="q2v-wZ-65Y"/>
                 <outlet property="appearanceDisplayConnectionSubmenusCheckbox" destination="54" id="213"/>
                 <outlet property="appearanceDisplayConnectionTimersCheckbox" destination="52" id="214"/>
