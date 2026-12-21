@@ -2398,6 +2398,15 @@ static pthread_mutex_t myVPNMenuMutex = PTHREAD_MUTEX_INITIALIZER;
     [self recreateMenu];
 }
 
+-(void) popupStatusItemMenu
+{
+    [self recreateMainMenuClearCache: NO];
+    if (   statusItem
+        && myVPNMenu  ) {
+        [statusItem popUpStatusItemMenu: myVPNMenu];
+    }
+}
+
 -(void) removeConnectionWithDisplayName: (NSString *) theName
                                fromMenu: (NSMenu *)   theMenu
 {
@@ -7422,18 +7431,11 @@ OSStatus hotKeyPressed(EventHandlerCallRef nextHandler,EventRef theEvent, void *
 	(void) theEvent;
 	(void) userData;
 
-    // When the hotKey is pressed, pop up the Tunnelblick menu from the Status Bar
-	NSStatusBarButton * statusButton = gMC.statusItem.button;
-	if (  statusButton  ) {
-		[statusButton performClick: nil];
-        TBLog(@"DB-SI", @"performed statusItem.button.click");
-	} else {
-        NSMenu * menu = gMC.myVPNMenu;
-        if (  menu  ) {
-            [gMC.statusItem popUpStatusItemMenu: menu];
-            TBLog(@"DB-SI", @"performed statusItem.popUpStatusItemMenu");
-        }
-	}
+    // When the hotKey is pressed, pop up the Tunnelblick menu from the Status Bar.
+    // Do not simulate a left click: that click can connect or disconnect when
+    // menuBarIconLeftClickConnects is set.
+    [gMC popupStatusItemMenu];
+    TBLog(@"DB-SI", @"performed popupStatusItemMenu from hot key");
 
 	return noErr;
 }

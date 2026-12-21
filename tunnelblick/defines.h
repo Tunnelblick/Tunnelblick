@@ -1096,6 +1096,7 @@ name = newValue;                                    \
 @"showConnectedDurations",	\
 @"showGreenAreConnectedIndicator", \
 @"showYellowWarningIndicator", \
+@"menuBarIconLeftClickConnects", \
 \
 @"connectionLogTickInterval", \
 @"connectionLogEntrySizeLimit", \

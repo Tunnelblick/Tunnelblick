@@ -35,6 +35,7 @@
     IBOutlet TBButton           * appearanceDisplayConnectionSubmenusCheckbox;
     IBOutlet TBButton           * appearanceDisplayConnectionTimersCheckbox;
     IBOutlet TBButton           * appearanceDisplayConnectAndDisconnectPrefixesCheckbox;
+    IBOutlet TBButton           * appearanceMenuBarIconLeftClickConnectsCheckbox;
 
     IBOutlet NSTextFieldCell    * appearanceSplashTFC;
     IBOutlet TBButton           * appearanceDisplaySplashScreenCheckbox;
@@ -60,6 +61,7 @@ TBPROPERTY_READONLY(TBButton *,          appearanceDisplayWarningIndicatorCheckb
 TBPROPERTY_READONLY(TBButton *,          appearanceDisplayConnectionSubmenusCheckbox)
 TBPROPERTY_READONLY(TBButton *,          appearanceDisplayConnectionTimersCheckbox)
 TBPROPERTY_READONLY(TBButton *,          appearanceDisplayConnectAndDisconnectPrefixesCheckbox)
+TBPROPERTY_READONLY(TBButton *,          appearanceMenuBarIconLeftClickConnectsCheckbox)
 
 TBPROPERTY_READONLY(TBButton *,          appearanceDisplaySplashScreenCheckbox)
 

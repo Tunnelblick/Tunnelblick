@@ -63,6 +63,7 @@ TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplayWarningIndic
 TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplayConnectionSubmenusCheckbox)
 TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplayConnectionTimersCheckbox)
 TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplayConnectAndDisconnectPrefixesCheckbox)
+TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceMenuBarIconLeftClickConnectsCheckbox)
 
 TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplaySplashScreenCheckbox)
 
@@ -159,6 +160,12 @@ TBSYNTHESIZE_OBJECT_GET(retain, TBButton *,        appearanceDisplayStatisticsWi
                                                            @" and 'Disconnect' with configuration names, making it easier to use the keyboard to select"
                                                            @" configurations for connection and disconnection.</p>\n",
                                                            @"HTML info for the 'Display 'Connect' and 'Disconnect' with configuration names' checkbox."))];
+    [appearanceMenuBarIconLeftClickConnectsCheckbox
+     setTitle: NSLocalizedString(@"Left-click the menu bar icon to connect or disconnect", @"Checkbox name")
+     infoTitle: attributedStringFromHTML(NSLocalizedString(@"<p><strong>When checked</strong>, a left-click on the Tunnelblick icon in the menu bar connects or disconnects the first configuration (sorted by name). A right-click or Control-click opens the Tunnelblick menu.</p>\n"
+                                                           @"<p><strong>When not checked</strong>, a left-click opens the Tunnelblick menu. A right-click or Control-click connects or disconnects the first configuration.</p>\n"
+                                                           @"<p>Option-click opens VPN Details either way.</p>",
+                                                           @"HTML info for the 'Left-click the menu bar icon to connect or disconnect' checkbox."))];
 
 	// Splash screen checkboxes
 	[appearanceSplashTFC setTitle: NSLocalizedString(@"Startup window:", @"Window text")];

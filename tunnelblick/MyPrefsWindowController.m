@@ -3374,6 +3374,11 @@ static BOOL firstTimeShowingWindow = TRUE;
                      inverted: YES
                    defaultsTo: FALSE];
 
+    [self setValueForCheckbox: [appearancePrefsView appearanceMenuBarIconLeftClickConnectsCheckbox]
+                preferenceKey: @"menuBarIconLeftClickConnects"
+                     inverted: NO
+                   defaultsTo: FALSE];
+
     [self setValueForCheckbox: [appearancePrefsView appearanceDisplaySplashScreenCheckbox]
                 preferenceKey: @"doNotShowSplashScreen"
                      inverted: YES
@@ -3418,6 +3423,11 @@ static BOOL firstTimeShowingWindow = TRUE;
 {
     [gTbDefaults setBool: ! [sender state] forKey:@"doNotShowConnectAndDisconnectPrefixOnMenuItems"];
     [gMC recreateMainMenuClearCache: YES];
+}
+
+-(IBAction) appearanceMenuBarIconLeftClickConnectsCheckboxWasClicked: (NSButton *) sender
+{
+    [gTbDefaults setBool: [sender state] forKey:@"menuBarIconLeftClickConnects"];
 }
 
 -(IBAction) appearanceDisplaySplashScreenCheckboxWasClicked: (NSButton *) sender
