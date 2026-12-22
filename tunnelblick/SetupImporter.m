@@ -23,6 +23,8 @@
  *
  */
 
+#import "ConfigurationManager.h"
+#import "ConfigurationParser.h"
 #import "SetupImporter.h"
 
 #import "helper.h"
@@ -58,6 +60,75 @@ extern MenuController * gMC;
 	[windowController     release];
 
 	[super dealloc];
+}
+
+-(BOOL) checkConfigurationsForImport {
+
+	NSString * shared = [tblkSetupPath stringByAppendingPathComponent: @"Global/Shared"];
+	NSString * shadows = [tblkSetupPath stringByAppendingPathComponent: @"Global/Users"];
+	NSMutableArray * folders = [NSMutableArray arrayWithObject: shared];
+
+	// An empty map imports all shadows but no private data.
+	if (  usernameMap.length == 0  ) {
+		NSArray * names = [gFileMgr contentsOfDirectoryAtPath: shadows error: nil];
+		if (  ! names  ) {
+			[self notifyAboutImportProblem: [NSString stringWithFormat: @"Could not inspect %@", shadows]];
+			return NO;
+		}
+		for (  NSString * name in names  ) {
+			if (  itemIsVisible(name)  ) {
+				[folders addObject: [shadows stringByAppendingPathComponent: name]];
+			}
+		}
+	} else {
+		NSString * users = [tblkSetupPath stringByAppendingPathComponent: @"Users"];
+		for (  NSString * pair in [usernameMap componentsSeparatedByString: @"\n"]  ) {
+			if (  pair.length == 0  ) {
+				continue;
+			}
+			NSString * sourceName = [[pair componentsSeparatedByString: @":"] firstObject];
+			[folders addObject: [shadows stringByAppendingPathComponent: sourceName]];
+			[folders addObject: [[users stringByAppendingPathComponent: sourceName] stringByAppendingPathComponent: @"Configurations"]];
+		}
+	}
+
+	BOOL useRealMacAddress = NO;
+	for (  NSString * folder in folders  ) {
+		BOOL isShared = [folder isEqualToString: shared];
+		NSURL * root = [NSURL fileURLWithPath: folder isDirectory: YES];
+		__block BOOL failed = NO;
+		NSDirectoryEnumerator * e = [gFileMgr enumeratorAtURL: root includingPropertiesForKeys: @[] options: 0
+												 errorHandler: ^BOOL(NSURL * url, NSError * error) {
+			// An exported user may have only preferences, private configurations, or shadows.
+			failed = isShared || ! [url isEqual: root] || error.code != NSFileReadNoSuchFileError;
+			return NO;
+		}];
+		NSURL * url;
+		while (  (url = [e nextObject])  ) {
+			if (  ! itemIsVisible(url.path)  ) {
+				// The installer skips hidden top-level entries, not hidden descendants of copied folders.
+				if (  e.level == 1  ) {
+					[e skipDescendants];
+				}
+				continue;
+			}
+			// The installer copies whole .TBMenuIcons and .tblk trees; ConfigurationManager searches inside both.
+			if (  ! [url.pathExtension isEqualToString: @"tblk"]  ) {
+				continue;
+			}
+			NSString * path = configPathFromTblkPath(url.path);
+			if (  ! [ConfigurationParser inspectedContentsAtPath: path usesRealMacAddress: &useRealMacAddress]  ) {
+				[self notifyAboutImportProblem: [NSString stringWithFormat: @"Could not inspect configuration at %@", url.path]];
+				return NO;
+			}
+		}
+		if (  ! e || failed  ) {
+			[self notifyAboutImportProblem: [NSString stringWithFormat: @"Could not inspect %@", root.path]];
+			return NO;
+		}
+	}
+
+	return ! useRealMacAddress || [ConfigurationManager confirmUseOfRealMacAddress];
 }
 
 -(BOOL) import {
@@ -113,6 +184,10 @@ extern MenuController * gMC;
 		}
 	}
 	
+	if (  ! [self checkConfigurationsForImport]  ) {
+		return NO;
+	}
+
 	NSArray * installerArguments = @[tblkSetupPath, usernameMap];
 	
 	NSString * message = NSLocalizedString(@"Tunnelblick needs authorization to secure the imported data.", @"Window text");

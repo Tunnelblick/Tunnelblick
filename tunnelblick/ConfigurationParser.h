@@ -39,6 +39,12 @@
 
 +(ConfigurationParser *) parsedConfigurationAtPath: (NSString *) path;
 
++(ConfigurationParser *) parsedConfigurationWithString: (NSString *) contents;
+
+// Returns nil on inspection failure. Set the flag to NO before inspecting a batch.
++(NSString *) inspectedContentsAtPath: (NSString *) path
+                   usesRealMacAddress: (BOOL *) usesRealMacAddress;
+
 -(BOOL) doesNotContainAnyUnsafeOptions;
 
 -(BOOL) containsDnsUpdownForce;
