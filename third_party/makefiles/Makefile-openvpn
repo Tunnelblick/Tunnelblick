@@ -73,6 +73,7 @@ built-openvpn-prepare:
 		else \
 			echo "No OpenVPN patches for $$openvpn_folder_name" ; \
 		fi; \
+		patch -p1 -N -F0 -i "$(SOURCES_DIR)/openvpn-hardware-address.diff" || exit 1; \
 	done
 	touch built-openvpn-prepare
 	@echo "THIRD_PARTY: Expanded and Patched OpenVPN"
@@ -158,6 +159,7 @@ built-openvpn: built-openvpn-prepare built-lzo built-lz4 built-pkcs11-helper bui
                                     OPENSSL_CRYPTO_LIBS="$${ssl_staging_dir}_$$a/lib/libcrypto.a -lz" \
                                     PKCS11_HELPER_CFLAGS="-I$(PKCS11_STAGING_DIR)_$$a/include/" \
                                     PKCS11_HELPER_LIBS="-L$(PKCS11_STAGING_DIR)_$$a/lib -lpkcs11-helper" \
+                                    LIBS="-framework SystemConfiguration -framework CoreFoundation" \
                                     OS_VERSION=$$(uname -r) \
                                     ./configure \
                                         --build="$$TB_CONFIGURE_BUILD" \
@@ -179,6 +181,7 @@ built-openvpn: built-openvpn-prepare built-lzo built-lz4 built-pkcs11-helper bui
                                     OPENSSL_LIBS="$${ssl_staging_dir}_$$a/lib/libssl.a -lz $${ssl_staging_dir}_$$a/lib/libcrypto.a -lz" \
                                     OPENSSL_SSL_LIBS="$${ssl_staging_dir}_$$a/lib/libssl.a" \
                                     OPENSSL_CRYPTO_LIBS="$${ssl_staging_dir}_$$a/lib/libcrypto.a -lz" \
+                                    LIBS="-framework SystemConfiguration -framework CoreFoundation" \
                                     OS_VERSION=$$(uname -r) \
                                     ./configure \
                                         --build="$$TB_CONFIGURE_BUILD" \

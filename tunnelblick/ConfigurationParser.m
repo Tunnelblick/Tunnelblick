@@ -53,6 +53,98 @@
     return [ConfigurationParser parsedConfigurationWithString: contents];
 }
 
+static NSString * nextOpenVPNOptionWord(const char ** cursor) {
+
+    // OpenVPN recognizes comments and quotes only at word boundaries: <ca># is not an inline tag.
+    const char * p = *cursor;
+    while (  isspace((unsigned char)*p) || (*p == '\\' && isspace((unsigned char)p[1]))  ) {
+        p++;
+    }
+    if (  *p == '\\' && (!p[1] || p[1] == '#' || p[1] == ';')  ) {
+        p++;
+    }
+    if (  ! *p || *p == '#' || *p == ';'  ) {
+        return nil;
+    }
+
+    char quote = 0;
+    if (  *p == '"' || *p == '\''  ) {
+        quote = *p++;
+    }
+    const char * start = p;
+    while (  *p && (quote ? *p != quote : ! isspace((unsigned char)*p))  ) {
+        if (  *p == '\\' && quote != '\'' && p[1]  ) {
+            p++;
+        }
+        p++;
+    }
+    *cursor = (quote && *p ? p + 1 : p);
+    NSString * word = [[[NSString alloc] initWithBytes: start length: (NSUInteger)(p - start) encoding: NSUTF8StringEncoding] autorelease];
+    if (  quote != '\'' && [word containsString: @"\\"]  ) {
+        return [word stringByReplacingOccurrencesOfString: @"(?s)\\\\(.)" withString: @"$1" options: NSRegularExpressionSearch range: NSMakeRange(0, word.length)];
+    }
+    return word;
+}
+
+// Scan the original lines: the general parser joins backslash-newlines and strips "--" from every token.
++(NSString *) inspectedContentsAtPath: (NSString *) path
+                   usesRealMacAddress: (BOOL *) usesRealMacAddress {
+
+    NSString * contents = path ? [NSString stringWithContentsOfFile: path encoding: NSUTF8StringEncoding error: nil] : nil;
+
+    // OpenVPN reads C strings and can follow nested config files outside the inspected copy.
+    if (  ! contents || [contents containsString: @"\0"]  ) {
+        return nil;
+    }
+
+    if (   ! [contents containsString: OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR]
+        && ! [contents containsString: @"config"]  ) {
+        return contents;
+    }
+
+    NSString * endTag = nil;
+    for (  NSString * line in [contents componentsSeparatedByString: @"\n"]  ) {
+        const char * cursor = line.UTF8String;
+        // OpenVPN's read_inline_file reads up to 255 bytes per fgets, even within a long line.
+        while (  endTag && *cursor  ) {
+            const char * end = cursor + strnlen(cursor, 255);
+            while (  cursor < end && isspace((unsigned char)*cursor)  ) {
+                cursor++;
+            }
+            const char * tag = endTag.UTF8String;
+            size_t length = strlen(tag);
+            if (  length <= (size_t)(end - cursor) && ! strncmp(cursor, tag, length)  ) {
+                endTag = nil;
+            }
+            cursor = end;
+        }
+        NSString * option = nextOpenVPNOptionWord(&cursor);
+        if (  ! option  ) {
+            continue;
+        }
+
+        NSString * argument = nextOpenVPNOptionWord(&cursor);
+        // OpenVPN strips "--" only from the first token, before processing "setenv opt".
+        if (  [option hasPrefix: @"--"]  ) {
+            option = [option substringFromIndex: 2];
+        }
+        if (  ! argument && [option hasPrefix: @"<"] && [option hasSuffix: @">"]  ) {
+            option = [option substringWithRange: NSMakeRange(1, option.length - 2)];
+            endTag = [NSString stringWithFormat: @"</%@>", option];
+        } else if (  [option isEqualToString: @"setenv"] && [argument isEqualToString: @"opt"]  ) {
+            option = nextOpenVPNOptionWord(&cursor);
+            argument = nextOpenVPNOptionWord(&cursor);
+        }
+        if (  [option isEqualToString: @"config"]  ) {
+            return nil;
+        }
+        if (  ! endTag && ! argument && [option isEqualToString: OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR]  ) {
+            *usesRealMacAddress = YES;
+        }
+    }
+    return contents;
+}
+
 +(ConfigurationParser *) parsedConfigurationWithString: (NSString *) contents {
 
     // Returns a parser for OpenVPN configuration file contents in "contents"

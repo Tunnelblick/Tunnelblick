@@ -3162,17 +3162,20 @@ static void scriptStatusForTblk(NSString * tblkPath) {
         exitOpenvpnstart(OPENVPNSTART_NEED_USER_ROOT_SCRIPT_ERROR);
     }
 
-    ConfigurationParser * parser;
-
+    BOOL usesRealMacAddress = NO;
     BOOL hasRootScripts = YES;
     BOOL hasUserScripts = YES;
 
     becomeRoot(@"Scan for scripts in a configuration");
     {
 
-        NSString * configPath = configPathFromTblkPath(tblkPath);
-
-        parser = [ConfigurationParser parsedConfigurationAtPath: configPath];
+        NSString * contents = [ConfigurationParser inspectedContentsAtPath: configPathFromTblkPath(tblkPath)
+                                                       usesRealMacAddress: &usesRealMacAddress];
+        if (  ! contents  ) {
+            stopBeingRoot();
+            exitOpenvpnstart(OPENVPNSTART_NEED_USER_ROOT_SCRIPT_ERROR);
+        }
+        ConfigurationParser * parser = [ConfigurationParser parsedConfigurationWithString: contents];
         if ( ! parser  ) {
             stopBeingRoot();
             NSLog(@"Could not create a ConfigurationParser for %@", tblkPath);
@@ -3195,14 +3198,23 @@ static void scriptStatusForTblk(NSString * tblkPath) {
                 hasUserScripts = YES;
             } else if (  [subPath hasSuffix: @".sh"]  ) {
                 hasRootScripts = YES;
-            }
-            if (   hasUserScripts
-                && hasRootScripts  ) {
-                break;
+            } else if (  [subPath.pathExtension isEqualToString: @"tblk"]  ) {
+                // An authorized shadow update moves the entire tree, including nested configurations.
+                NSString * nestedPath = [tblkPath stringByAppendingPathComponent: subPath];
+                if (  ! [ConfigurationParser inspectedContentsAtPath: configPathFromTblkPath(nestedPath)
+                                                  usesRealMacAddress: &usesRealMacAddress]  ) {
+                    stopBeingRoot();
+                    exitOpenvpnstart(OPENVPNSTART_NEED_USER_ROOT_SCRIPT_ERROR);
+                }
             }
         }
     }
     stopBeingRoot();
+
+    // Report the privacy option separately; it does not require script authorization.
+    if (  usesRealMacAddress  ) {
+        appendLogWithoutTrailingLF(OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR);
+    }
 
     if (  hasRootScripts  ) {
         if (  hasUserScripts  ) {

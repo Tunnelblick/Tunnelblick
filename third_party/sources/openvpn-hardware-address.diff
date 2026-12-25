@@ -1,0 +1,109 @@
+--- a/src/openvpn/options.h
++++ b/src/openvpn/options.h
+@@ -687,3 +687,4 @@
+     bool push_peer_info;
+-
++    bool use_real_mac_address_as_iv_hwaddr;
++
+     bool tls_exit;
+--- a/src/openvpn/ssl_common.h
++++ b/src/openvpn/ssl_common.h
+@@ -340,2 +340,3 @@
+     int push_peer_info_detail;
++    bool use_real_mac_address_as_iv_hwaddr;
+     int transition_window;
+--- a/src/openvpn/init.c
++++ b/src/openvpn/init.c
+@@ -3325,2 +3325,3 @@
+     to.mode = options->mode;
++    to.use_real_mac_address_as_iv_hwaddr = options->use_real_mac_address_as_iv_hwaddr;
+     to.pull = options->pull;
+--- a/src/openvpn/options.c
++++ b/src/openvpn/options.c
+@@ -265,2 +265,6 @@
+     "--push-peer-info : (client only) push client info to server.\n"
++#ifdef TARGET_DARWIN
++    "--use-real-mac-address-as-iv-hwaddr : Use the hardware MAC for IV_HWADDR with\n"
++    "                  --push-peer-info (macOS, configuration file only).\n"
++#endif
+     "--setenv name value : Set a custom environmental variable to pass to script.\n"
+@@ -8862,5 +8866,18 @@
++#ifdef TARGET_DARWIN
++    else if (streq(p[0], "use-real-mac-address-as-iv-hwaddr") && !p[1])
++    {
++        VERIFY_PERMISSION(OPT_P_GENERAL);
++        /* Only read_config_file() increments level; config strings also have a file label. */
++        if (level == 0)
++        {
++            msg(msglevel, "--%s is only allowed in a configuration file", p[0]);
++            goto err;
++        }
++        options->use_real_mac_address_as_iv_hwaddr = true;
++    }
++#endif
+     else if (streq(p[0], "push-peer-info") && !p[1])
+     {
+         VERIFY_PERMISSION(OPT_P_GENERAL);
+         options->push_peer_info = true;
+     }
+--- a/src/openvpn/ssl.c
++++ b/src/openvpn/ssl.c
+@@ -57,4 +57,7 @@
+ #include "ssl.h"
++#ifdef TARGET_DARWIN
++#include <SystemConfiguration/SystemConfiguration.h>
++#endif
+ #include "ssl_verify.h"
+ #include "ssl_backend.h"
+ #include "ssl_ncp.h"
+@@ -1899,3 +1902,35 @@
++#ifdef TARGET_DARWIN
++static void
++push_hardware_address(struct buffer *out, const char *iface)
++{
++    CFArrayRef interfaces = SCNetworkInterfaceCopyAll();
++    if (!interfaces)
++    {
++        return;
++    }
++
++    for (CFIndex i = 0; i < CFArrayGetCount(interfaces); ++i)
++    {
++        SCNetworkInterfaceRef interface = CFArrayGetValueAtIndex(interfaces, i);
++        CFStringRef name = SCNetworkInterfaceGetBSDName(interface);
++        char bsd_name[IFNAMSIZ];
++        if (name && CFStringGetCString(name, bsd_name, sizeof(bsd_name), kCFStringEncodingASCII)
++            && strcmp(bsd_name, iface) == 0)
++        {
++            CFStringRef address = SCNetworkInterfaceGetHardwareAddressString(interface);
++            char mac[sizeof("00:00:00:00:00:00")];
++            if (address && CFStringGetLength(address) == sizeof(mac) - 1
++                && CFStringGetCString(address, mac, sizeof(mac), kCFStringEncodingASCII))
++            {
++                buf_printf(out, "IV_HWADDR=%s\n", mac);
++            }
++            break;
++        }
++    }
++    CFRelease(interfaces);
++}
++#endif
++
+ static char *
+ read_string_alloc(struct buffer *buf)
+ {
+@@ -2047,4 +2082,14 @@
++#ifdef TARGET_DARWIN
++            if (session->opt->use_real_mac_address_as_iv_hwaddr)
++            {
++                if (rgi.flags & RGI_IFACE_DEFINED)
++                {
++                    push_hardware_address(&out, rgi.iface);
++                }
++            }
++            else
++#endif
+             if (rgi.flags & RGI_HWADDR_DEFINED)
+             {
+                 buf_printf(&out, "IV_HWADDR=%s\n", format_hex_ex(rgi.hwaddr, 6, 0, 1, ":", &gc));
+             }
