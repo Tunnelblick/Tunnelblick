@@ -297,16 +297,13 @@ static void updateTunnelblickdPlist(void) {
 
     if (  status != 0  ) {
         // Try to get Tunnelblick.app back
-        if (  ! [gFileMgr tbRemoveFileAtPath: APPLICATIONS_TB_APP handler: nil]  ) {
-            appendLog(@"Failed to update tunnelblickd.plist and could not delete /Applications/Tunnelblick.app before restoring the old version");
+        if (  [gFileMgr tbForceMovePath: L_AS_T_TB_OLD toPath: APPLICATIONS_TB_APP]  ){
+            appendLog([NSString stringWithFormat: @"Failed to update tunnelblickd.plist but restored %@", APPLICATIONS_TB_APP]);
+            // OK to return because we've restored the original app, so the original app will be relaunched.
+        } else {
+            appendLog([NSString stringWithFormat: @"Failed to update tunnelblickd.plist and could not restore %@ to %@", L_AS_T_TB_OLD, APPLICATIONS_TB_APP]);
             errorExit();
         }
-        if (  ! [gFileMgr tbForceRenamePath: @"/Applications/Tunnelblick-old.app" toPath: APPLICATIONS_TB_APP]  ) {
-            appendLog(@"Failed to update tunnelblickd.plist and could not restore /Applications/Tunnelblick.app");
-            errorExit();
-        }
-        appendLog(@"Failed to update tunnelblickd.plistinstaller failed but restored the original /Applications/Tunnelblick.app");
-        // OK to return because we've restored the original app, so the original app will be relaunched.
     }
 }
 
