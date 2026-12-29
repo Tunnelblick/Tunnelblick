@@ -352,6 +352,8 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 //
 // Note: This list includes auth-user-pass as being "safe". auth-user-pass <file> is caught by a different mechanism.
 
+#define OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR @"use-real-mac-address-as-iv-hwaddr"
+
 #define OPENVPN_OPTIONS_THAT_ARE_SAFE @[ \
 @"allow-compression", @"allow-nonadmin", @"allow-pull-fqdn", @"allow-recursive-routing", @"askpass", \
 @"auth-gen-token",@"auth-nocache",@"auth-retry",@"auth-token",@"auth-token-user",@"auth-user-pass-optional", \
@@ -442,7 +444,7 @@ NSLocalizedString(@"Set nameserver (OpenVPN)",     @"PopUpButton")  \
 @"topology", @"tran-window", @"tun-ipv6", \
 @"tun-mtu-extra", @"tun-mtu-max", @"tun-mtu", @"txqueuelen", @"udp-mtu", \
 /* UNSAFE: @"up", */ \
-@"up-delay", @"up-restart", @"use-prediction-resistance", @"user", @"username-as-common-name", \
+@"up-delay", @"up-restart", @"use-prediction-resistance", OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR, @"user", @"username-as-common-name", \
 @"verb", @"verify-client-cert", @"verify-hash", @"verify-x509-name", @"version", @"vlan-accept", \
 @"vlan-pvid", @"vlan-tagging", \
 @"windows-driver", @"win-sys", \

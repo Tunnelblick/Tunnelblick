@@ -2319,9 +2319,10 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
 
         BOOL haveUserScripts = YES;
         BOOL haveRootScripts = YES;
-        if (  ! [self checkIfConfigurationsAtPaths: @[sourcePath] haveUserScripts: &haveUserScripts haveRootScripts: &haveRootScripts]  ) {
-            TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
-                              NSLocalizedString(@"An error occurred while trying to install or replace one or more configurations.", @"Window text"));
+        if (  ! [self checkIfConfigurationsAtPaths: @[sourcePath]
+                                   haveUserScripts: &haveUserScripts
+                                   haveRootScripts: &haveRootScripts
+                                 useRealMacAddress: NULL]  ) {
             return FALSE;
         }
 
@@ -2568,16 +2569,21 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
 
 +(BOOL) checkIfConfigurationsAtPaths: (NSArray *) paths
                      haveUserScripts: (BOOL *)    haveUserScripts
-                     haveRootScripts: (BOOL *)    haveRootscripts {
+                     haveRootScripts: (BOOL *)    haveRootscripts
+                   useRealMacAddress: (BOOL *)    useRealMacAddress {
 
     BOOL rootScripts = FALSE;
     BOOL userScripts = FALSE;
+    BOOL foundRealMacOption = NO;
 
     NSEnumerator * e = [paths objectEnumerator];
     NSString * path;
     while (  (path = [e nextObject])  ) {
 
-        OSStatus result = runOpenvpnstart(@[@"scriptStatusForTblk", path], nil, nil);
+        NSString * output = nil;
+        OSStatus result = runOpenvpnstart(@[@"scriptStatusForTblk", path], &output, nil);
+        // Cleanup can append log messages to the helper's stdout.
+        foundRealMacOption = foundRealMacOption || [output containsString: OPENVPN_USE_REAL_MAC_ADDRESS_AS_IV_HWADDR];
 
         switch (result) {
             case 0:
@@ -2597,20 +2603,31 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
                 break;
 
             default:
-                Log(@"openvpnstart 'scriptStatusForTblk' returned unrecognized result %d for '%@'", result, path);
+                Log(@"openvpnstart 'scriptStatusForTblk' returned unrecognized result %d for '%@': %@", result, path, output);
+                TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
+                                  NSLocalizedString(@"An error occurred while trying to install or replace one or more configurations.", @"Window text"));
                 return NO;
-                break;
-        }
-
-        if (   userScripts
-            && rootScripts  ) {
-            break;
         }
     }
 
     *haveRootscripts = rootScripts;
     *haveUserScripts = userScripts;
+    if (  useRealMacAddress  ) {
+        *useRealMacAddress = foundRealMacOption;
+    }
     return YES;
+}
+
++(BOOL) confirmUseOfRealMacAddress {
+
+    int result = TBRunAlertPanel(NSLocalizedString(@"VPN Configuration Installation", @"Window title"),
+                                 NSLocalizedString(@"A VPN configuration includes the 'use-real-mac-address-as-iv-hwaddr' option. With 'push-peer-info' enabled, OpenVPN may send your network interface’s hardware MAC address to the VPN server as IV_HWADDR.\n\n"
+                                                   @"This can let the server recognize your device across networks, even when you use a private Wi-Fi address.\n\n"
+                                                   @"Do you wish to continue?", @"Window text"),
+                                 NSLocalizedString(@"Cancel", @"Button"),
+                                 NSLocalizedString(@"Continue", @"Button"),
+                                 nil);
+    return (result == NSAlertAlternateReturn);
 }
 
 +(BOOL) processUserScriptAuthorization: (BOOL) rootAuthorizationAlsoRequired {
@@ -2700,6 +2717,24 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
         return NSApplicationDelegateReplyFailure;
     }
 
+    // Ask before safeUpdateTest can create a shadow folder.
+    BOOL haveUserScripts = YES;
+    BOOL haveRootScripts = YES;
+    BOOL useRealMacAddress = NO;
+    NSArray * allSources = [[[self installSources]
+                             arrayByAddingObjectsFromArray: [self replaceSources]]
+                            arrayByAddingObjectsFromArray: [self noAdminSources]];
+    if (  ! [ConfigurationManager checkIfConfigurationsAtPaths: allSources
+                                               haveUserScripts: &haveUserScripts
+                                               haveRootScripts: &haveRootScripts
+                                             useRealMacAddress: &useRealMacAddress]  ) {
+        return NSApplicationDelegateReplyFailure;
+    }
+
+    if (  useRealMacAddress && ! [ConfigurationManager confirmUseOfRealMacAddress]  ) {
+        return NSApplicationDelegateReplyCancel;
+    }
+
     [self setupNonAdminReplacements];
 
     NSUInteger nToUninstall = [[self deletions]      count];
@@ -2712,24 +2747,6 @@ TBSYNTHESIZE_NONOBJECT(BOOL, multipleConfigurations, setMultipleConfigurations)
     // If there's nothing to do, just return as if the user cancelled
     if (  (nToUninstall + nToInstall + nToReplace + nSafe) == 0  ) {
         return NSApplicationDelegateReplyCancel;
-    }
-
-    //
-    // Examine the secure copies of the configuration files for script references and
-    // get user's permission to proceed if there were any scripts.
-    //
-    
-    BOOL haveUserScripts = YES;
-    BOOL haveRootScripts = YES;
-    NSArray * allSources = [[[self installSources]
-                             arrayByAddingObjectsFromArray: [self replaceSources]]
-                            arrayByAddingObjectsFromArray: [self noAdminSources]];
-    if (  ! [ConfigurationManager checkIfConfigurationsAtPaths: allSources
-                                               haveUserScripts: &haveUserScripts
-                                               haveRootScripts: &haveRootScripts]) {
-        TBShowAlertWindow(NSLocalizedString(@"Tunnelblick", @"Window title"),
-                          NSLocalizedString(@"An error occurred while trying to install or replace one or more configurations.", @"Window text"));
-        return NSApplicationDelegateReplyFailure;
     }
 
     if (  haveUserScripts  ) {
@@ -4612,14 +4629,9 @@ err:
 									   NSLocalizedString(@"Could not obtain the updated version of configuration '%@'. See the Console Log for details.", @"Window text."), displayName]);
 					return NO;
 				}
-				NSString * unsecuredPrivatePath = [[gPrivatePath
-													stringByAppendingPathComponent: displayName]
-												   stringByAppendingPathExtension: @"tblk"];
-				if (  ! [gFileMgr tbForceRenamePath: updatePath toPath: unsecuredPrivatePath]  ) {
-					return NO;
-				}
-				[gFileMgr tbRemoveFileAtPath:  [updatePath stringByDeletingLastPathComponent] handler: nil];
-				if (  ! [ConfigurationManager createShadowCopyWithDisplayName: displayName]  ) {
+				BOOL updated = [ConfigurationManager createShadowCopyWithDisplayName: displayName updatePath: updatePath];
+				[gFileMgr tbRemoveFileAtPath: [updatePath stringByDeletingLastPathComponent] handler: nil];
+				if (  ! updated  ) {
 					return NO;
 				}
 				if (  thenConnect  ) {
@@ -4628,7 +4640,7 @@ err:
 				}
 				return YES;
 			} else {
-				return [ConfigurationManager createShadowCopyWithDisplayName: displayName];
+				return [ConfigurationManager createShadowCopyWithDisplayName: displayName updatePath: nil];
 			}
 			break;
 
@@ -4661,29 +4673,51 @@ err:
 	}
 }
 
-+(BOOL) createShadowCopyWithDisplayName: (NSString *) displayName {
++(BOOL) createShadowCopyWithDisplayName: (NSString *) displayName
+                             updatePath: (NSString *) updatePath {
 
-    //
-	// Try without admin approval first
-	//
+    // Inspect the same secure copy that will be installed, before replacing either copy.
+    NSString * cfgPath = [[gMC myConfigDictionary] objectForKey: displayName];
+    if (  ! [cfgPath hasPrefix: [gPrivatePath stringByAppendingString: @"/"]]  ) {
+        NSLog(@"createShadowCopyWithDisplayName: No private configuration path for '%@'", displayName);
+        return NO;
+    }
+    NSString * sourcePath = updatePath ?: cfgPath;
+    NSString * errorMessage = allFilesAreReasonableIn(sourcePath);
+    if (  errorMessage  ) {
+        Log(@"Error for allFilesAreReasonableIn('%@'): %@", sourcePath, errorMessage);
+        return NO;
+    }
+    NSString * secureCopyPath = [ConfigurationManager makeSecureCopyOfUserItemAtPath: sourcePath];
+    if (  ! secureCopyPath  ) {
+        return NO;
+    }
+
+    BOOL haveUserScripts = NO;
+    BOOL haveRootScripts = NO;
+    BOOL useRealMacAddress = NO;
+    if (  ! [ConfigurationManager checkIfConfigurationsAtPaths: @[secureCopyPath]
+                                               haveUserScripts: &haveUserScripts
+                                               haveRootScripts: &haveRootScripts
+                                             useRealMacAddress: &useRealMacAddress]  ) {
+        return NO;
+    }
+    if (  useRealMacAddress && ! [ConfigurationManager confirmUseOfRealMacAddress]  ) {
+        return NO;
+    }
+    if (  updatePath && ! [gFileMgr tbForceRenamePath: updatePath toPath: cfgPath]  ) {
+        return NO;
+    }
+
+    // Try without admin approval first
     if (  okToUpdateConfigurationsWithoutAdminApproval()  ) {
-
-        NSString * privatePath = [[gPrivatePath
-                                   stringByAppendingPathComponent: displayName]
-                                  stringByAppendingPathExtension: @"tblk"];
-        NSString * sourcePath;
-        OSStatus status = runOpenvpnstart(@[@"copyUserItemToNewSecureItem", privatePath], &sourcePath, nil);
-        if (  status != EXIT_SUCCESS  ) {
-            NSLog(@"createShadowCopyWithDisplayName: No configuration path for '%@'", displayName);
-            return NO;
-        }
 
         NSString * targetPath = [[[L_AS_T_USERS
                                    stringByAppendingPathComponent: NSUserName()]
                                   stringByAppendingPathComponent: displayName]
                                  stringByAppendingPathExtension: @"tblk"];
 
-		status = runOpenvpnstart(@[@"safeUpdate", sourcePath, targetPath], nil, nil);
+		OSStatus status = runOpenvpnstart(@[@"safeUpdate", secureCopyPath, targetPath], nil, nil);
 
 		switch (  status  ) {
 
@@ -4703,33 +4737,8 @@ err:
 		}
 	}
 
-    //
-    // Make a secure copy of the configuration
-    //
-    NSString * cfgPath = [[gMC myConfigDictionary] objectForKey: displayName];
-    if (  ! cfgPath  ) {
-        NSLog(@"createShadowCopyWithDisplayName: No configuration path for '%@'", displayName);
-        return NO;
-    }
-    NSString * errorMessage = allFilesAreReasonableIn(cfgPath);
-    if (  errorMessage  ) {
-        Log(@"Error for allFilesAreReasonableIn('%@'): %@", cfgPath, errorMessage);
-        return NO;
-    }
-    NSString * secureCopyPath = [ConfigurationManager makeSecureCopyOfUserItemAtPath: cfgPath];
-    if (  ! secureCopyPath  ) {
-        return NO;
-    }
-
     // The admin prompt below only says a shadow copy will be created. A new
     // script in that tree is what Connect runs, so ask about scripts first.
-    BOOL haveUserScripts = NO;
-    BOOL haveRootScripts = NO;
-    if (  ! [ConfigurationManager checkIfConfigurationsAtPaths: @[secureCopyPath]
-                                               haveUserScripts: &haveUserScripts
-                                               haveRootScripts: &haveRootScripts]  ) {
-        return NO;
-    }
     if (  haveUserScripts  ) {
         if (  ! [ConfigurationManager processUserScriptAuthorization: haveRootScripts]  ) {
             return NO;

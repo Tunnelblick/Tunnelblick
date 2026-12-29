@@ -121,7 +121,10 @@ TBPROPERTY(NSApplicationDelegateReply, applescriptReply, setApplescriptReply)
 
 +(void) removeCredentialsGroupInNewThreadWithName: (NSString *) name;
 
-+(BOOL) createShadowCopyWithDisplayName: (NSString *) displayName;
++(BOOL) confirmUseOfRealMacAddress;
+
++(BOOL) createShadowCopyWithDisplayName: (NSString *) displayName
+                             updatePath: (NSString *) updatePath;
 
 +(NSDictionary *) getUpdateInfoForDisplayName: (NSString *) displayName;
 
