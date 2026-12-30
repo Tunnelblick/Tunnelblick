@@ -66,6 +66,9 @@
 
 -(BOOL)           tbRemovePathIfItExists: (NSString *) path;
 
+-(BOOL) tbReplaceItemAtPath: (NSString *) targetPath
+      withCopyOfItemAtPath: (NSString *) sourcePath;
+
 -(BOOL)           tbForceRenamePath: (NSString *) sourcePath
                              toPath: (NSString *) targetPath;
 

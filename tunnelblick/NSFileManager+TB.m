@@ -31,6 +31,7 @@
 #import <sys/attr.h>
 #import <sys/param.h>
 #import <sys/stat.h>
+#import <unistd.h>
 
 #import "defines.h"
 
@@ -434,6 +435,53 @@ void appendLog(NSString * errMsg);
             appendLog(errMsg);
             return NO;
         }
+    }
+
+    return YES;
+}
+
+-(BOOL) tbReplaceItemAtPath: (NSString *) targetPath
+      withCopyOfItemAtPath: (NSString *) sourcePath {
+
+    // Copy to a sibling, then swap (or rename if the target is missing). A failed copy
+    // leaves the live target in place. rename() cannot replace a non-empty directory.
+
+    NSError * err = nil;
+    NSString * parent = [targetPath stringByDeletingLastPathComponent];
+    NSString * tempPath = [parent stringByAppendingPathComponent: [NSUUID UUID].UUIDString];
+
+    if (  ! [self copyItemAtPath: sourcePath toPath: tempPath error: &err]  ) {
+        appendLog([NSString stringWithFormat:
+                   @"Error copying '%@' to '%@': %@", sourcePath, tempPath, err]);
+        [self tbRemovePathIfItExists: tempPath];
+        return NO;
+    }
+
+    if (  ! [self fileExistsAtPath: targetPath]  ) {
+        if (  0 != rename([tempPath fileSystemRepresentation], [targetPath fileSystemRepresentation])  ) {
+            appendLog([NSString stringWithFormat:
+                       @"rename('%@','%@') failed; errno = %ld; error was '%s'",
+                       tempPath, targetPath, (long)errno, strerror(errno)]);
+            [self tbRemovePathIfItExists: tempPath];
+            return NO;
+        }
+        return YES;
+    }
+
+    if (  0 != renamex_np([tempPath fileSystemRepresentation],
+                          [targetPath fileSystemRepresentation],
+                          RENAME_SWAP)  ) {
+        appendLog([NSString stringWithFormat:
+                   @"renamex_np(SWAP) failed; errno = %ld; error was '%s'; from '%@' to '%@'",
+                   (long)errno, strerror(errno), tempPath, targetPath]);
+        [self tbRemovePathIfItExists: tempPath];
+        return NO;
+    }
+
+    if (  ! [self tbRemovePathIfItExists: tempPath]  ) {
+        appendLog([NSString stringWithFormat:
+                   @"Replaced '%@' but could not delete the previous item at '%@'",
+                   targetPath, tempPath]);
     }
 
     return YES;
